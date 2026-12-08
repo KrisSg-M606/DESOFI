@@ -1,0 +1,2 @@
+Frases de DESOFÍ (voz MBROLA, las mismas de frases_voz.h) para que suenen por las bocinas de la laptop
+mientras llega el amplificador nuevo. Las usa desofi_vision.py (se apaga con --sin-voz-pc).

@@ -1,0 +1,15 @@
+# DESOFÍ · aplicación de escritorio (probado en Windows 11 con Python 3.12)
+tensorflow>=2.21,<2.22
+numpy>=2.5
+opencv-python>=5.1
+dlib-bin>=20.0
+scikit-learn>=1.9
+scipy>=1.18
+matplotlib>=3.11
+pillow
+pyserial>=3.5
+SpeechRecognition
+vosk
+rapidfuzz
+edge-tts
+miniaudio

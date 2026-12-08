@@ -1,0 +1,7 @@
+.pio/
+.vscode/
+pruebas_host/build/
+pruebas_host/libs/
+pruebas_host/salida/
+dataset/
+__pycache__/

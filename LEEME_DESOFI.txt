@@ -1,0 +1,45 @@
+DESOFI - Proyecto final de Sistemas Inteligentes (UNITEC)
+Cristian Gonzalez Marin y Diego · actualizado el 7 dic 2026
+
+CÓMO ABRIRLA
+  DESOFI (acceso directo con el icono)  Doble clic: abre la app sin consola. Copialo al Escritorio si quieres.
+  DESOFI_APP.bat                        La misma app con consola (para ver errores).
+  DESOFI_APP_DEMO.bat                   Datos simulados, sin camara ni ESP32 (plan B para la clase).
+  crear_ejecutable.bat                  (opcional) crea DESOFI.exe con PyInstaller y otro acceso directo.
+  Para cerrar: boton «Cerrar DESOFI» (o cierra la ventana: se apaga sola en ~2 min).
+
+QUE HACE LA APP (04_vision\desofi_app.py + app_web\index.html)
+  Monitoreo: YuNet (cara) + 68 puntos dlib GTX (ojos, boca, pupilas, giro y cabeceo) + CNN de ojos +
+             fatiga v2 (logica difusa R1-R18, gradual) + panel «¿Por que decidio esto?» + prediccion.
+  Voz:       comandos de la ESP32 + comandos propios + dialogos («Hey DESOFI, ¿como estas?», dialogos.py).
+             Cuando DESOFI pregunta algo, escucha la respuesta sin presionar HABLAR (firmware 7 dic).
+             La voz de la app sale por la bocina de DESOFI (voz_salida.py).
+  Bienestar: respiracion guiada, regla 20-20-20, aviso de distancia y de parpadeo bajo.
+  Sesion:    grafica, eventos y reporte PDF de cada sesion.
+  Entrenar:  Conoceme (cara y voz), calibracion personal, afinado automatico de la CNN, dudosas de ojos y boca.
+  Celular:   Ajustes → «Ver en el celular» (misma red Wi-Fi, codigo QR con clave).
+
+CARPETAS
+  01_documentacion        Documentacion, propuestas, instructivos, tablas de conexion, contexto para Diego.
+  02_diseno_3d_e_imagenes Carcasa v5 (3D), renders, iconos.
+  03_firmware             desofi_fw (firmware de la ESP32), pruebas por modulo, pruebas en PC, Wokwi.
+  04_vision               La app y todo lo de vision:
+                            desofi_app.py, app_web\          la aplicacion
+                            desofi_vision.py, captura_rostros.py, motor_difuso.py, fatiga_v2.py,
+                            deteccion_rapida.py, rostro_puntos.py, reconocedor_voz.py, voz_salida.py,
+                            dialogos.py, desofi_enlace.py     modulos que usa la app
+                            preparar_ojos.py, entrenar_cnn_ojos.py, afinar_cnn_ojos.py,
+                            preparar_bocas.py, entrenar_cnn_bocas.py   los corre la app al entrenar
+                            evaluar_video.py + 4_evaluar_video_cristian.bat   mide aciertos con un video
+                            0_probar_motor_difuso.bat         muestra el motor difuso solo
+                            instalar_tf.bat, abrir_entorno.bat
+                            modelos\  CNN de ojos (app y v2), YuNet, 68 puntos GTX, detector HOG
+                            voz_pc\   frases de DESOFI en WAV · logs\app\ sesiones y consola.txt
+  05_voz                  Modelo de voz de la ESP32 (7_grabar, 8_entrenar), Google+Vosk (9_instalar),
+                          voces neuronales (13_voces_neurales.bat).
+  _viejo                  Respaldos del 7 dic (antes de cada cambio).
+
+FUERA DE ESTA CARPETA (a proposito)
+  C:\DESOFI\vision\desofi_env   Entorno de Python 3.12. No se mueve: guarda su ruta adentro.
+  C:\DESOFI\modelos             Modelo de Vosk en espanol (ruta sin acentos).
+  D:\DESOFI_datos               Datasets, fotos y videos (memoria USB).

@@ -1,0 +1,19 @@
+{
+ "puerto": "auto",
+ "baudios": 115200,
+ "camara": 0,
+ "motor_camara": "msmf",
+ "detector_tipo": "yunet",
+ "cnn_ojos": "modelos/cnn_ojos_afinado.keras",
+ "puntos_cara": true,
+ "fatiga_v2": true,
+ "datos": "D:\\DESOFI_datos",
+ "puerto_web": 8765,
+ "salida_audio": "desofi",
+ "voz_preset": "dalia_dulce",
+ "dialogos": true,
+ "escucha_seguimiento": true,
+ "afinar_auto": true,
+ "acceso_celular": false,
+ "token_celular": ""
+}

@@ -1,0 +1,50 @@
+{
+  "modelo": "cnn_ojos_v2",
+  "parametros": 51649,
+  "epocas_entrenadas": 10,
+  "segundos": 321.2,
+  "datos": "C:\\Users\\Karma\\Documents\\UESC\\Sistemas_Inteligentes\\Desofí\\04_vision\\datos_prep\\ojos_32.npz",
+  "umbral": 0.5,
+  "entrenamiento": {
+    "n": 45913,
+    "cerrados": 22939,
+    "abiertos": 22974
+  },
+  "prueba_total": {
+    "n": 5085,
+    "exactitud": 0.8673,
+    "precision_cerrado": 0.9279,
+    "exhaustividad_cerrado": 0.8293,
+    "f1_cerrado": 0.8759,
+    "matriz_confusion [[cc, ca], [ac, aa]]": [
+      [
+        2381,
+        490
+      ],
+      [
+        185,
+        2029
+      ]
+    ]
+  },
+  "prueba_por_fuente": {
+    "mrl": {
+      "n": 5085,
+      "exactitud": 0.8673,
+      "precision_cerrado": 0.9279,
+      "exhaustividad_cerrado": 0.8293,
+      "f1_cerrado": 0.8759,
+      "matriz_confusion [[cc, ca], [ac, aa]]": [
+        [
+          2381,
+          490
+        ],
+        [
+          185,
+          2029
+        ]
+      ]
+    }
+  },
+  "ms_por_ojo": 34.36
+}

@@ -1,0 +1,23 @@
+{
+  "clases": [
+    "si",
+    "no",
+    "pausa",
+    "cancela",
+    "estoy_bien",
+    "cuanto_llevo",
+    "repite",
+    "sube",
+    "baja",
+    "ayuda",
+    "luz",
+    "_ruido",
+    "_otras"
+  ],
+  "personas": [
+    "diego"
+  ],
+  "evaluaciones": {},
+  "segundos_modelo_final": 61.4,
+  "parametros": 24397
+}

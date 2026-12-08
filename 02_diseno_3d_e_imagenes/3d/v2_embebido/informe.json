@@ -1,0 +1,82 @@
+{
+ "medidas": {
+  "esp32": {
+   "L": 70.0,
+   "W": 28.0,
+   "pcb": 1.6,
+   "arriba": 3.5,
+   "pines": 8.5
+  },
+  "bocina": {
+   "L": 70.0,
+   "W": 31.0,
+   "H": 17.0,
+   "tor_x": 63.0,
+   "tor_y": 24.0,
+   "d_tor": 3.4
+  },
+  "pantalla": {
+   "D": 38.0,
+   "L": 45.5,
+   "H": 4.5,
+   "D_act": 32.4,
+   "tab_w": 20.0
+  },
+  "anillo": {
+   "De": 68.0,
+   "Di": 54.0,
+   "H": 3.3
+  },
+  "amp": {
+   "L": 19.4,
+   "W": 17.8,
+   "H": 3.0,
+   "bornera": 8.0
+  },
+  "mic": {
+   "L": 14.0,
+   "W": 14.0,
+   "H": 3.0
+  },
+  "boton": {
+   "lado": 6.0,
+   "H": 5.0
+  },
+  "capacitor": {
+   "D": 10.0,
+   "H": 13.0
+  },
+  "perfboard": {
+   "L": 70.0,
+   "W": 70.0,
+   "H": 1.6
+  },
+  "zocalo": {
+   "H": 8.5
+  }
+ },
+ "carcasa": {
+  "diametro": 104.0,
+  "pared": 2.4
+ },
+ "variantes": {
+  "A_cableado_directo": {
+   "choques": [],
+   "holguras": {
+    "pines_pantalla_sobre_esp32_mm": 13.0,
+    "bocina_tope_z": 20.0,
+    "altura_total_con_patas_mm": 49.0
+   },
+   "altura_cuerpo": 39.0
+  },
+  "B_placa_perforada": {
+   "choques": [],
+   "holguras": {
+    "pines_pantalla_sobre_esp32_mm": 7.9,
+    "bocina_tope_z": 20.0,
+    "altura_total_con_patas_mm": 65.0
+   },
+   "altura_cuerpo": 55.0
+  }
+ }
+}

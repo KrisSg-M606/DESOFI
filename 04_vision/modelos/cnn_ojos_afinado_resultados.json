@@ -1,0 +1,29 @@
+{
+  "modelo": "cnn_ojos_afinado",
+  "base": "cnn_ojos_afinado.keras",
+  "tipo": "afinado",
+  "segundos": 65.9,
+  "epocas_entrenadas": 15,
+  "fotos_propias": 7220,
+  "aceptado": false,
+  "usuario_antes": {
+    "n": 1444,
+    "exactitud": 0.8843,
+    "recall_cerrado": 0.6367
+  },
+  "usuario": {
+    "n": 1444,
+    "exactitud": 0.8795,
+    "recall_cerrado": 0.6334
+  },
+  "prueba_antes": {
+    "n": 5085,
+    "exactitud": 0.8852,
+    "recall_cerrado": 0.8871
+  },
+  "prueba_total": {
+    "n": 5085,
+    "exactitud": 0.8879,
+    "recall_cerrado": 0.8743
+  }
+}

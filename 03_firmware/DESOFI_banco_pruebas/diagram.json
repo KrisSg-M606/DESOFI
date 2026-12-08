@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "author": "Cristian González Marín y Diego · DESOFÍ",
+  "editor": "wokwi",
+  "parts": [
+    { "type": "board-esp32-s3-devkitc-1", "id": "esp", "top": 0, "left": 0, "attrs": { "flashSize": "16" } },
+    { "type": "wokwi-ili9341", "id": "lcd", "top": -40, "left": -400, "attrs": {} },
+    { "type": "wokwi-led-ring", "id": "halo", "top": 310, "left": -150, "attrs": { "pixels": "16" } },
+    { "type": "wokwi-buzzer", "id": "bocina", "top": 300, "left": 40, "attrs": { "volume": "0.15" } },
+    { "type": "wokwi-pushbutton", "id": "b_hablar", "top": 20, "left": 190, "attrs": { "color": "green", "label": "HABLAR (H)", "key": "h" } },
+    { "type": "wokwi-pushbutton", "id": "b_silenciar", "top": 85, "left": 190, "attrs": { "color": "red", "label": "SILENCIAR (S)", "key": "s" } },
+    { "type": "wokwi-pushbutton", "id": "b_volmenos", "top": 150, "left": 190, "attrs": { "color": "blue", "label": "VOL- (B)", "key": "b" } },
+    { "type": "wokwi-pushbutton", "id": "b_volmas", "top": 215, "left": 190, "attrs": { "color": "blue", "label": "VOL+ (A)", "key": "a" } },
+    { "type": "wokwi-pushbutton", "id": "b_toque", "top": 230, "left": -130, "attrs": { "color": "yellow", "label": "TOQUE (T)", "key": "t" } }
+  ],
+  "connections": [
+    [ "esp:TX", "$serialMonitor:RX", "", [] ],
+    [ "esp:RX", "$serialMonitor:TX", "", [] ],
+
+    [ "lcd:VCC", "esp:3V3.1", "red", [] ],
+    [ "lcd:GND", "esp:GND.1", "black", [] ],
+    [ "lcd:CS", "esp:10", "orange", [] ],
+    [ "lcd:RST", "esp:14", "white", [] ],
+    [ "lcd:D/C", "esp:9", "purple", [] ],
+    [ "lcd:MOSI", "esp:11", "blue", [] ],
+    [ "lcd:SCK", "esp:12", "gold", [] ],
+    [ "lcd:LED", "esp:21", "brown", [] ],
+
+    [ "halo:VCC", "esp:5V", "red", [] ],
+    [ "halo:GND", "esp:GND.1", "black", [] ],
+    [ "halo:DIN", "esp:18", "magenta", [] ],
+
+    [ "bocina:2", "esp:17", "orange", [] ],
+    [ "bocina:1", "esp:GND.1", "black", [] ],
+
+    [ "b_hablar:1.l", "esp:1", "green", [] ],
+    [ "b_hablar:2.l", "esp:GND.2", "black", [] ],
+    [ "b_silenciar:1.l", "esp:2", "green", [] ],
+    [ "b_silenciar:2.l", "esp:GND.2", "black", [] ],
+    [ "b_volmenos:1.l", "esp:40", "green", [] ],
+    [ "b_volmenos:2.l", "esp:GND.2", "black", [] ],
+    [ "b_volmas:1.l", "esp:39", "green", [] ],
+    [ "b_volmas:2.l", "esp:GND.2", "black", [] ],
+
+    [ "b_toque:1.l", "esp:13", "cyan", [] ],
+    [ "b_toque:2.l", "esp:GND.1", "black", [] ]
+  ],
+  "serialMonitor": { "display": "always", "newline": "lf" },
+  "dependencies": {}
+}

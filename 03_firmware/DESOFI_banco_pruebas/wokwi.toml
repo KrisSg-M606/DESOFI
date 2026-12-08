@@ -1,0 +1,10 @@
+# Wokwi para VS Code (extensión «Wokwi Simulator»)
+# 1) Compila el entorno «sim» de PlatformIO (pio run -e sim)
+# 2) F1 → «Wokwi: Start Simulator»
+[wokwi]
+version = 1
+firmware = '.pio/build/sim/firmware.bin'
+elf = '.pio/build/sim/firmware.elf'
+# El puerto serie de la ESP32 simulada queda en rfc2217://localhost:4000
+# para que el simulador de la PC (pc/desofi_pc_sim.py) hable con ella.
+rfc2217ServerPort = 4000

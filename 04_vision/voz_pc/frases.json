@@ -1,0 +1,9 @@
+{
+ "Hola, soy Desofí. Estoy lista para acompañarte.": "hola.wav",
+ "Te noto cansado. ¿Tomamos un descanso?": "cansado.wav",
+ "¡Descansa ya! Llevas mucho tiempo sin parar.": "descansa.wav",
+ "Entendido.": "entendido.wav",
+ "No te entendí. ¿Puedes repetirlo?": "no_entendi.wav",
+ "Pausa iniciada. Vuelvo contigo en cinco minutos.": "pausa.wav",
+ "Ya pasaron cinco minutos. ¿Seguimos?": "regreso.wav"
+}

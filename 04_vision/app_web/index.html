@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DESOFÍ</title>
+<link rel="icon" href="icono.png">
+<script src="qrcode.js"></script>
+<style>
+/* ===== DESOFÍ · interfaz v2 (7 dic): fondos animados, vidrio, emojis y fuentes locales ===== */
+@font-face{font-family:Fredoka;font-weight:500;font-display:swap;src:url(fuentes/fredoka-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:Fredoka;font-weight:600;font-display:swap;src:url(fuentes/fredoka-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:Fredoka;font-weight:700;font-display:swap;src:url(fuentes/fredoka-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:Nunito;font-weight:400;font-display:swap;src:url(fuentes/nunito-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Nunito;font-weight:600;font-display:swap;src:url(fuentes/nunito-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:Nunito;font-weight:700;font-display:swap;src:url(fuentes/nunito-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:Nunito;font-weight:800;font-display:swap;src:url(fuentes/nunito-latin-800-normal.woff2) format("woff2")}
+:root{color-scheme:dark;--bg:#0f1029;--bg2:#1a1446;--panel:rgba(32,34,78,.62);--panel2:rgba(24,26,62,.7);--line:rgba(143,150,255,.18);--line2:rgba(143,150,255,.32);
+  --ink:#f5efe4;--mut:#a7a6c8;--sub:#cfcbe3;--acc:#6fd6c4;--acc2:#8fb4ff;--lila:#c79bff;--sun:#f6cd61;--ora:#f5a46b;--red:#ff7b8a;--rosa:#ff8fb8;
+  --glow:#6fd6c4;--sombra:0 18px 50px -18px rgba(3,4,20,.85);--radio:22px;--emo:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;min-height:100%;color:var(--ink);font:15px/1.55 Nunito,"Segoe UI",system-ui,sans-serif;background:var(--bg)}
+body{background:radial-gradient(1200px 700px at 85% -10%,rgba(199,155,255,.22),transparent 60%),radial-gradient(900px 600px at -10% 110%,rgba(111,214,196,.18),transparent 60%),linear-gradient(160deg,var(--bg2),var(--bg) 55%,#0b0c22);background-attachment:fixed;transition:background .8s}
+/* fondo vivo: manchas de color que flotan + estrellas que titilan; el color sigue el nivel de fatiga */
+.cielo{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.cielo i{position:absolute;border-radius:50%;filter:blur(70px);opacity:.38;animation:flota 26s ease-in-out infinite alternate}
+.cielo i:nth-child(1){width:520px;height:520px;left:-120px;top:-140px;background:var(--glow);transition:background 1.2s}
+.cielo i:nth-child(2){width:460px;height:460px;right:-120px;top:30%;background:var(--lila);animation-duration:32s;animation-delay:-8s}
+.cielo i:nth-child(3){width:380px;height:380px;left:35%;bottom:-160px;background:var(--acc2);animation-duration:38s;animation-delay:-15s;opacity:.25}
+.cielo b{position:absolute;inset:0;background-image:radial-gradient(1.5px 1.5px at 12% 18%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 72% 12%,#fff 50%,transparent 51%),radial-gradient(1.3px 1.3px at 40% 66%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 88% 78%,#fff 50%,transparent 51%),radial-gradient(1.6px 1.6px at 58% 34%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 22% 86%,#fff 50%,transparent 51%),radial-gradient(1.2px 1.2px at 94% 46%,#fff 50%,transparent 51%);opacity:.5;animation:titila 5s ease-in-out infinite}
+@keyframes flota{0%{transform:translate(0,0) scale(1)}50%{transform:translate(60px,40px) scale(1.12)}100%{transform:translate(-40px,70px) scale(.95)}}
+@keyframes titila{0%,100%{opacity:.25}50%{opacity:.6}}
+body[data-nivel=precaucion]{--glow:#f6cd61}body[data-nivel=alerta]{--glow:#f5a46b}body[data-nivel=critico]{--glow:#ff7b8a}
+h1,h2,h3{font-family:Fredoka,"Segoe UI",sans-serif;font-weight:600;margin:0;line-height:1.15;letter-spacing:.2px}
+h1{font-size:34px;font-weight:700;background:linear-gradient(90deg,#fff6e6,var(--acc) 55%,var(--lila));-webkit-background-clip:text;background-clip:text;color:transparent}
+h2{font-size:20px}h3{font-size:17px}
+.emo{font-family:var(--emo);font-style:normal;display:inline-block;line-height:1}
+h1 .emo{-webkit-text-fill-color:initial;color:initial;margin-right:10px;animation:salta 3.2s ease-in-out infinite}
+h2 .emo,h3 .emo{margin-right:8px}
+@keyframes salta{0%,100%{transform:translateY(0) rotate(0)}45%{transform:translateY(-4px) rotate(-6deg)}55%{transform:translateY(-4px) rotate(6deg)}}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.app{position:relative;z-index:1;display:flex;min-height:100vh}
+/* ---------- menú lateral */
+nav{flex:0 0 256px;padding:22px 16px;display:flex;flex-direction:column;gap:6px;position:sticky;top:0;height:100vh;background:linear-gradient(180deg,rgba(26,24,70,.75),rgba(14,15,40,.75));backdrop-filter:blur(18px);border-right:1px solid var(--line)}
+.marca{display:flex;align-items:center;gap:12px;padding:0 6px 18px}
+.marca svg{width:58px;height:58px;flex:none;filter:drop-shadow(0 8px 16px rgba(0,0,0,.45));animation:levita 4s ease-in-out infinite}
+.marca .ojo{transform-box:fill-box;transform-origin:center;animation:parpadeo 5s infinite}
+@keyframes levita{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes parpadeo{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+.marca b{font-family:Fredoka,sans-serif;font-weight:700;font-size:26px;line-height:1;display:block;letter-spacing:1px;background:linear-gradient(90deg,#fff6e6,var(--acc));-webkit-background-clip:text;background-clip:text;color:transparent}
+.marca span{font-size:12px;color:var(--mut)}
+nav button.item{position:relative;display:flex;align-items:center;gap:12px;min-height:48px;padding:0 14px;border-radius:16px;border:1px solid transparent;background:transparent;text-align:left;font-weight:700;color:var(--sub);transition:transform .2s,background .25s,color .25s}
+nav button.item .emo{font-size:20px;width:30px;height:30px;display:grid;place-items:center;border-radius:10px;background:rgba(255,255,255,.06);transition:transform .3s}
+nav button.item:hover{background:rgba(255,255,255,.06);color:var(--ink);transform:translateX(3px)}
+nav button.item:hover .emo{transform:scale(1.15) rotate(-8deg)}
+nav button.item[aria-current=page]{background:linear-gradient(100deg,rgba(111,214,196,.95),rgba(143,180,255,.9));color:#0c1424;box-shadow:0 10px 26px -10px rgba(111,214,196,.8)}
+nav button.item[aria-current=page] .emo{background:rgba(255,255,255,.35)}
+.dispo{margin-top:auto;padding:14px;border:1px solid var(--line);border-radius:18px;background:var(--panel);font-size:13px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px;vertical-align:1px;box-shadow:0 0 10px currentColor}
+#b-salir{width:100%;border-color:rgba(255,123,138,.4)}#b-salir:hover{background:rgba(255,123,138,.15);border-color:var(--red)}
+#anim-actual{color:var(--lila);font-weight:700}
+/* ---------- contenido */
+main{flex:1;padding:26px clamp(16px,3vw,40px) 40px;display:flex;flex-direction:column;gap:20px}
+.vista{display:none;flex-direction:column;gap:20px}.vista.on{display:flex}
+.vista.on>*{animation:entra .55s cubic-bezier(.2,.9,.3,1.2) both}
+.vista.on>*:nth-child(2){animation-delay:.06s}.vista.on>*:nth-child(3){animation-delay:.12s}.vista.on>*:nth-child(4){animation-delay:.18s}.vista.on>*:nth-child(5){animation-delay:.24s}
+@keyframes entra{from{opacity:0;transform:translateY(16px) scale(.985)}to{opacity:1;transform:none}}
+.cab{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px}.cab>div:first-child{flex:1 1 320px}
+.cab .mut{margin-top:4px}
+.mut{color:var(--mut)}.sub{color:var(--sub)}.peq{font-size:13px}.mini{font-size:12px}
+.card{position:relative;background:linear-gradient(160deg,rgba(44,46,102,.62),rgba(22,23,58,.66));border:1px solid var(--line);border-radius:var(--radio);padding:20px;box-shadow:var(--sombra),inset 0 1px 0 rgba(255,255,255,.07);backdrop-filter:blur(14px);transition:transform .3s,border-color .3s,box-shadow .3s}
+.card:hover{border-color:var(--line2);box-shadow:0 24px 60px -20px rgba(3,4,20,.95),inset 0 1px 0 rgba(255,255,255,.09)}
+.card h2{display:flex;align-items:center}
+.fila{display:flex;flex-wrap:wrap;gap:20px}
+/* ---------- botones */
+.btn{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line2);background:rgba(255,255,255,.06);font-weight:700;transition:transform .15s,background .2s,border-color .2s,box-shadow .2s;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn:hover{border-color:var(--acc);background:rgba(111,214,196,.12);transform:translateY(-2px)}
+.btn:active{transform:scale(.96)}
+.btn.pri{background:linear-gradient(100deg,var(--acc),var(--acc2));border-color:transparent;color:#0c1424;box-shadow:0 10px 24px -10px rgba(111,214,196,.9)}
+.btn.sol{background:linear-gradient(100deg,var(--sun),var(--ora));border-color:transparent;color:#2a1a08;box-shadow:0 10px 24px -10px rgba(246,205,97,.9)}
+.btn.lin{background:rgba(246,205,97,.08);border-color:var(--sun);color:var(--sun)}
+.btn.chico{min-height:36px;padding:0 14px;font-size:13px}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+/* ---------- cámara */
+.camara{position:relative;aspect-ratio:4/3;border-radius:18px;background:#080918;overflow:hidden;box-shadow:inset 0 0 0 1px var(--line)}
+.camara::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:inset 0 0 0 2px transparent;background:linear-gradient(transparent 96%,rgba(111,214,196,.08) 97%) 0 0/100% 6px;opacity:.5}
+.camara img{width:100%;height:100%;object-fit:cover;display:block}
+.camara .velo{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px;color:var(--mut);background:radial-gradient(circle at 50% 40%,#1b1d48,#080918)}
+.chips{position:absolute;left:12px;top:12px;display:flex;flex-wrap:wrap;gap:8px;font-size:12px;z-index:2}
+.chip{background:rgba(12,13,36,.72);backdrop-filter:blur(8px);border:1px solid var(--line2);border-radius:999px;padding:4px 12px;font-weight:700}
+.chip.aviso{border-color:var(--sun);color:var(--sun)}
+@keyframes respira{0%,100%{opacity:.4;transform:scale(.8)}50%{opacity:1;transform:scale(1.1)}}
+.vivo{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--red);margin-right:6px;animation:respira 1.6s infinite;box-shadow:0 0 8px var(--red)}
+/* ---------- indicadores */
+.indic{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}
+.ind{position:relative;overflow:hidden;background:linear-gradient(160deg,rgba(44,46,102,.6),rgba(22,23,58,.6));border:1px solid var(--line);border-radius:20px;padding:16px 16px 14px;box-shadow:var(--sombra);transition:transform .25s,border-color .25s}
+.ind:hover{transform:translateY(-3px);border-color:var(--line2)}
+.ind::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,var(--acc),var(--acc2),var(--lila));opacity:.8}
+.ind .ico{position:absolute;right:12px;top:12px;font-family:var(--emo);font-size:22px;width:40px;height:40px;display:grid;place-items:center;border-radius:14px;background:rgba(255,255,255,.07)}
+.ind b{font-family:Fredoka,sans-serif;font-weight:600;font-size:32px;line-height:1.25;display:block}
+.ind .peq{padding-right:44px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:7px 18px;border-radius:999px;color:#11131f;font-weight:800;box-shadow:0 0 22px -4px currentColor;transition:background .4s}
+.medidor{position:relative;width:100%;max-width:310px;margin:0 auto}
+.medidor svg{filter:drop-shadow(0 0 14px var(--glow));transition:filter .6s}
+.medidor .num{position:absolute;left:0;right:0;bottom:2px;text-align:center}
+.medidor .num b{font-family:Fredoka,sans-serif;font-weight:700;font-size:60px;line-height:1;display:block;text-shadow:0 0 24px var(--glow)}
+#m-arco{transition:stroke-dasharray .6s cubic-bezier(.3,1,.4,1),stroke .6s}
+/* ---------- cara de DESOFÍ */
+.cara{position:relative;width:104px;height:104px;flex:none;animation:levita 4s ease-in-out infinite}
+.cara .halo{position:absolute;inset:0;border-radius:50%;transition:box-shadow .5s}
+.cara .pant{position:absolute;inset:9px;border-radius:50%;background:radial-gradient(circle at 40% 30%,#1d2246,#04050c);display:flex;align-items:center;justify-content:center;gap:13px;box-shadow:inset 0 0 18px rgba(0,0,0,.8)}
+.cara .pant i{width:13px;border-radius:9px;background:#7ff0dd;box-shadow:0 0 12px #7ff0dd;transition:height .35s;animation:parpadeo 4.5s infinite}
+/* ---------- comandos */
+.rejilla{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.cmd{position:relative;border:1px solid var(--line);border-radius:18px;padding:12px 14px 12px 56px;background:var(--panel2);transition:transform .2s,border-color .2s;min-height:68px}
+.cmd:hover{transform:translateY(-2px);border-color:var(--acc)}
+.cmd .ico{position:absolute;left:12px;top:12px;width:34px;height:34px;display:grid;place-items:center;border-radius:12px;background:rgba(111,214,196,.12);font-family:var(--emo);font-size:18px}
+.cmd b{font-family:Fredoka,sans-serif;font-weight:500;font-size:19px;display:block}
+.cmd.mio{border-style:dashed;border-color:var(--sun);background:rgba(246,205,97,.05);display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.cmd.mio .ico{background:rgba(246,205,97,.15)}
+.acciones{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.acciones .btn{justify-content:flex-start;border-radius:16px;min-height:52px;text-align:left;padding:8px 14px;white-space:normal;line-height:1.25}
+.acciones .btn .emo{font-size:20px}
+.acciones .btn.nuevo{border-color:var(--lila);background:rgba(199,155,255,.1)}
+.lista>div{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:9px 0}
+.lista>div:last-child{border-bottom:0}
+/* ---------- pasos y barras */
+.pasos{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,1fr));gap:8px}
+.pasos li{border-top:4px solid var(--line);padding-top:8px;font-size:13px;font-weight:700;color:var(--mut);transition:border-color .4s,color .4s}
+.pasos li.on{border-image:linear-gradient(90deg,var(--sun),var(--ora)) 1;color:var(--ink)}
+.barra{height:8px;border-radius:4px;background:rgba(255,255,255,.08);overflow:hidden}.barra>i{display:block;height:100%;background:linear-gradient(90deg,var(--sun),var(--ora));transition:width .5s;border-radius:4px}
+.ev{display:flex;gap:12px;align-items:flex-start;padding:7px 0;border-bottom:1px dashed var(--line)}
+.ev:last-child{border-bottom:0}
+.ev .dot{flex:none;margin-top:7px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;color:var(--mut);font-weight:700;padding:8px 6px;border-bottom:1px solid var(--line)}
+td{padding:9px 6px;border-bottom:1px solid rgba(143,150,255,.1)}
+tr:hover td{background:rgba(255,255,255,.03)}
+/* ---------- formularios */
+.campo{display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--sub);font-weight:600}
+.campo input[type=text],.campo input[type=number],.campo select{min-height:46px;border-radius:14px;border:1px solid var(--line2);background:rgba(8,9,26,.6);padding:0 12px;font-size:15px;font-weight:600;transition:border-color .2s,box-shadow .2s}
+.campo input:focus,.campo select:focus{border-color:var(--acc);box-shadow:0 0 0 4px rgba(111,214,196,.15);outline:none}
+.campo select option{background:#17183d}
+.interruptor{display:flex;align-items:center;gap:12px;min-height:44px}
+.interruptor .txt{flex:1}
+.sw{flex:none;width:54px;height:30px;border-radius:999px;border:0;background:rgba(255,255,255,.12);position:relative;padding:0;transition:background .3s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:var(--ink);transition:left .35s cubic-bezier(.3,1.6,.5,1);box-shadow:0 2px 6px rgba(0,0,0,.4)}
+.sw[aria-pressed=true]{background:linear-gradient(90deg,var(--acc),var(--acc2))}.sw[aria-pressed=true]::after{left:27px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px}
+.duda{width:168px;border:1px solid var(--line);border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:8px;background:var(--panel2);transition:transform .2s}
+.duda:hover{transform:translateY(-3px)}
+.duda img{width:100%;height:84px;object-fit:contain;background:#080918;border-radius:10px;image-rendering:pixelated}
+.log{font:12px/1.45 Consolas,monospace;background:rgba(5,6,18,.75);border:1px solid var(--line);border-radius:12px;padding:10px;max-height:220px;overflow:auto;white-space:pre-wrap;color:var(--sub)}
+.toast{position:fixed;right:20px;bottom:20px;display:flex;flex-direction:column;gap:8px;max-width:420px;z-index:5}
+.toast div{background:linear-gradient(160deg,rgba(44,46,102,.95),rgba(22,23,58,.95));border:1px solid var(--sun);border-radius:16px;padding:12px 16px;font-size:14px;font-weight:600;box-shadow:var(--sombra);animation:toastIn .45s cubic-bezier(.2,1.3,.4,1)}
+.toast div::before{content:"💬 ";font-family:var(--emo)}
+@keyframes toastIn{from{opacity:0;transform:translateX(40px) scale(.9)}to{opacity:1;transform:none}}
+.demo{background:linear-gradient(90deg,var(--sun),var(--ora));color:#2a1a08;font-weight:800;text-align:center;padding:5px;font-size:12px;border-radius:12px}
+.anim-btn{font-family:var(--emo)}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:rgba(143,150,255,.25);border-radius:10px}::-webkit-scrollbar-track{background:transparent}
+@media(max-width:900px){.app{flex-direction:column}nav{position:static;height:auto;flex:none;flex-direction:row;flex-wrap:wrap;border-right:0;border-bottom:1px solid var(--line)}.dispo{margin:0}.marca{padding-bottom:0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+[hidden]{display:none!important}
+/* 7 dic (2) */
+.marcas{position:absolute;right:12px;bottom:12px;display:flex;gap:2px;padding:3px;border-radius:999px;background:rgba(12,13,36,.72);backdrop-filter:blur(8px);border:1px solid var(--line2);z-index:2}
+.marcas button{border:0;background:transparent;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700;color:var(--sub)}
+.marcas button[aria-pressed=true]{background:linear-gradient(100deg,var(--acc),var(--acc2));color:#0c1424}
+.porque .regla{display:grid;grid-template-columns:52px 1fr 54px;gap:10px;align-items:center;padding:6px 0;border-bottom:1px dashed var(--line)}
+.porque .regla:last-child{border-bottom:0}
+.porque .regla b{font-family:Fredoka,sans-serif;font-size:15px;color:var(--lila)}
+.porque .barra{height:10px}
+.porque .tag{font-size:11px;font-weight:800;text-align:center;border-radius:999px;padding:2px 6px;color:#11131f}
+.pred{display:flex;align-items:center;gap:8px;justify-content:center;font-weight:700;font-size:14px;color:var(--sub);background:rgba(255,255,255,.05);border-radius:14px;padding:8px 12px}
+.respira{position:fixed;inset:0;z-index:6;display:grid;place-items:center;background:rgba(8,9,26,.82);backdrop-filter:blur(10px)}
+.respira .circ{width:min(52vmin,380px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,rgba(111,214,196,.35),rgba(143,180,255,.12) 60%,transparent 70%);box-shadow:0 0 80px rgba(111,214,196,.35);animation:respirar 8s ease-in-out infinite}
+.respira .circ span{font-family:Fredoka,sans-serif;font-size:34px;font-weight:700;color:var(--ink)}
+@keyframes respirar{0%,100%{transform:scale(.55)}50%{transform:scale(1)}}
+.chat{display:flex;flex-direction:column;gap:8px;max-height:260px;overflow:auto;padding-right:4px}
+.chat .yo,.chat .ella{max-width:85%;padding:8px 12px;border-radius:16px;font-size:14px}
+.chat .yo{align-self:flex-end;background:rgba(246,205,97,.15);border:1px solid rgba(246,205,97,.35)}
+.chat .ella{align-self:flex-start;background:rgba(111,214,196,.12);border:1px solid rgba(111,214,196,.35)}
+.ejemplos{display:flex;flex-wrap:wrap;gap:6px}
+.ejemplos button{border:1px solid var(--line2);background:rgba(255,255,255,.05);border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700}
+.ejemplos button:hover{border-color:var(--acc)}
+.actualizar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 16px;border-radius:18px;background:linear-gradient(100deg,rgba(199,155,255,.25),rgba(143,180,255,.18));border:1px solid var(--lila)}
+.voz-p{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:14px;background:var(--panel2)}
+.voz-p.on{border-color:var(--acc);box-shadow:0 0 0 2px rgba(111,214,196,.25)}
+.sesiones-f{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.sesiones-f .btn{flex-direction:column;align-items:flex-start;border-radius:18px;min-height:86px;padding:12px 14px;text-align:left;white-space:normal}
+.sesiones-f .btn b{font-family:Fredoka,sans-serif;font-size:17px}
+.sesiones-f .btn .emo{font-size:26px}
+.pesos .p{display:grid;grid-template-columns:1fr 120px;gap:10px;align-items:center;font-size:13px;padding:3px 0}
+.aprende{position:fixed;inset:0;z-index:7;display:grid;place-items:center;background:rgba(8,9,26,.86);backdrop-filter:blur(12px);padding:20px}
+.aprende .caja{width:min(720px,100%);max-height:92vh;overflow:auto;background:linear-gradient(160deg,rgba(44,46,102,.95),rgba(22,23,58,.97));border:1px solid var(--lila);border-radius:26px;padding:26px;box-shadow:0 30px 90px -20px rgba(0,0,0,.9);display:flex;flex-direction:column;gap:16px}
+.aprende .cerebro{width:84px;height:84px;border-radius:50%;display:grid;place-items:center;font-size:44px;font-family:var(--emo);background:radial-gradient(circle,rgba(199,155,255,.35),transparent 70%);position:relative}
+.aprende .cerebro::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:3px solid transparent;border-top-color:var(--acc);border-right-color:var(--lila);animation:gira 1.4s linear infinite}
+.aprende.listo .cerebro::after{display:none}
+@keyframes gira{to{transform:rotate(360deg)}}
+.barra-g{height:22px;border-radius:12px;background:rgba(255,255,255,.08);overflow:hidden;position:relative}
+.barra-g>i{display:block;height:100%;border-radius:12px;background:linear-gradient(90deg,var(--acc),var(--acc2),var(--lila));transition:width .8s ease;position:relative;overflow:hidden}
+.barra-g>i::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 20%,rgba(255,255,255,.35) 50%,transparent 80%);animation:brillo 1.6s linear infinite}
+@keyframes brillo{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+.chips-d{display:flex;flex-wrap:wrap;gap:8px}
+.chips-d span{background:rgba(255,255,255,.06);border:1px solid var(--line2);border-radius:999px;padding:5px 12px;font-size:13px;font-weight:700}
+.paso-a{display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:center;padding:8px 0;border-top:1px dashed var(--line)}
+.paso-a.corriendo b{color:var(--acc)}
+.apr-pill{position:fixed;left:20px;bottom:20px;z-index:5;cursor:pointer;display:flex;align-items:center;gap:10px;padding:10px 16px;border-radius:999px;background:linear-gradient(100deg,rgba(111,214,196,.95),rgba(199,155,255,.95));color:#0c1424;font-weight:800;box-shadow:0 12px 30px -10px rgba(0,0,0,.8)}
+#c-qr svg{width:180px;height:180px;background:#fff;border-radius:14px;padding:8px}
+</style>
+</head>
+<body>
+<div class="cielo" aria-hidden="true"><i></i><i></i><i></i><b></b></div>
+<div class="app">
+<nav aria-label="Secciones">
+  <div class="marca"><svg viewBox="0 0 512 512" aria-hidden="true"><defs><linearGradient id="lgC" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff8ec"/><stop offset="1" stop-color="#dccbb6"/></linearGradient><linearGradient id="lgH" x1="0" x2="1"><stop offset="0" stop-color="#6fd6c4"/><stop offset=".5" stop-color="#8fb4ff"/><stop offset="1" stop-color="#c79bff"/></linearGradient><radialGradient id="lgP" cx=".45" cy=".35" r=".75"><stop offset="0" stop-color="#1d2246"/><stop offset="1" stop-color="#05060f"/></radialGradient></defs><ellipse cx="256" cy="110" rx="100" ry="28" fill="none" stroke="url(#lgH)" stroke-width="18"/><path d="M256 140c58 0 104 26 122 70 40 6 66 40 62 82-4 46-42 74-90 74H162c-48 0-86-28-90-74-4-42 22-76 62-82 18-44 64-70 122-70z" fill="url(#lgC)"/><circle cx="256" cy="276" r="94" fill="#c9b9a4"/><circle cx="256" cy="276" r="84" fill="url(#lgP)"/><rect class="ojo" x="206" y="236" width="30" height="58" rx="15" fill="#7ff0dd"/><rect class="ojo" x="276" y="236" width="30" height="58" rx="15" fill="#7ff0dd"/><ellipse cx="196" cy="314" rx="14" ry="8" fill="#ff8fa8" opacity=".7"/><ellipse cx="316" cy="314" rx="14" ry="8" fill="#ff8fa8" opacity=".7"/><path d="M238 314q18 16 36 0" fill="none" stroke="#7ff0dd" stroke-width="8" stroke-linecap="round"/></svg><div><b>DESOFÍ</b><span>Tu compañera anti-somnolencia ✨</span></div></div>
+  <button class="item" data-v="monitoreo" aria-current="page"><i class="emo">👁️</i>Monitoreo</button>
+  <button class="item" data-v="voz"><i class="emo">🎙️</i>Voz y comandos</button>
+  <button class="item" data-v="sesion"><i class="emo">📈</i>Sesión e historial</button>
+  <button class="item" data-v="entrenar"><i class="emo">🧠</i>Entrenar · Conóceme</button>
+  <button class="item" data-v="ajustes"><i class="emo">⚙️</i>Ajustes</button>
+  <div id="demo" class="demo" hidden>MODO DEMO · datos simulados</div>
+  <div class="dispo" id="dispo"><div><span class="dot" style="background:var(--mut)"></span>Buscando a DESOFÍ…</div></div>
+  <div class="mini mut" id="anim-actual" style="padding:0 6px;min-height:16px"></div>
+  <button class="btn chico" id="b-salir" style="margin-top:10px" title="Cierra la app, libera la cámara y el puerto USB"><i class="emo">👋</i>Cerrar DESOFÍ</button>
+</nav>
+<main>
+<div class="actualizar" id="actualizar" hidden><i class="emo" style="font-size:22px">🔄</i><div style="flex:1 1 300px"><b>Hay cambios nuevos en DESOFÍ</b><div class="peq sub" id="act-txt"></div></div><button class="btn pri" id="b-reiniciar-app">Reiniciar DESOFÍ y aplicar</button></div>
+
+<!-- ============================================================ MONITOREO -->
+<section class="vista on" id="v-monitoreo">
+  <div class="cab">
+    <div><h1><i class="emo">👀</i>Monitoreo en vivo</h1><div class="mut" id="m-sesion">Sesión de hoy</div></div>
+    <div class="fila" style="gap:10px">
+      <button class="btn pri" data-hablar title="Como presionar HABLAR en DESOFÍ: habla y se cierra sola al terminar (tecla H)"><i class="emo">🎙️</i>Hablar</button>
+      <button class="btn" id="b-hora"><i class="emo">🕐</i>¿Qué hora es?</button>
+      <button class="btn" id="b-respirar"><i class="emo">🫁</i>Respirar</button>
+      <button class="btn" id="b-pausa-envio">Pausar monitoreo</button>
+      <button class="btn sol" id="b-descanso">Tomar un descanso</button>
+    </div>
+  </div>
+  <div class="fila">
+    <section class="card" style="flex:3 1 460px;padding:14px;display:flex;flex-direction:column;gap:12px" aria-label="Cámara">
+      <div class="camara"><img id="m-video" alt="Cámara con el rostro detectado"><div class="velo" id="m-velo">Arrancando…</div>
+        <div class="chips"><span class="chip"><span class="vivo"></span><span id="m-fps">En vivo</span></span><span class="chip" id="m-rostro">—</span><span class="chip" id="m-cabeza" hidden></span><span class="chip aviso" id="m-luz" hidden>Poca luz: prende una lámpara</span><span class="chip aviso" id="m-vista" hidden></span><span class="chip" id="m-juego" hidden style="border-color:var(--lila);color:var(--lila)"></span></div>
+        <div class="marcas" role="group" aria-label="Marcas sobre la cara"><button data-marcas="sutil">Sutil</button><button data-marcas="completa">Completa</button><button data-marcas="nada">Nada</button></div></div>
+      <div class="peq mut" id="m-modelos">—</div>
+    </section>
+    <section class="card" style="flex:2 1 300px;display:flex;flex-direction:column;gap:14px" aria-label="Nivel de fatiga">
+      <h2><i class="emo">😴</i>Nivel de fatiga</h2>
+      <div class="medidor">
+        <svg viewBox="0 0 200 116" style="width:100%;display:block" role="img" aria-label="Medidor de fatiga">
+          <path d="M16 104 A84 84 0 0 1 184 104" fill="none" stroke="#2e3258" stroke-width="16" stroke-linecap="round"/>
+          <path id="m-arco" d="M16 104 A84 84 0 0 1 184 104" fill="none" stroke="#6fd6c4" stroke-width="16" stroke-linecap="round" stroke-dasharray="0 400"/>
+        </svg>
+        <div class="num"><b id="m-num">0</b><span class="peq mut">de 100</span></div>
+      </div>
+      <div style="text-align:center"><span class="pill" id="m-pill">Monitoreo</span></div>
+      <p class="sub" style="margin:0;text-align:center" id="m-consejo">—</p>
+      <div class="pred" id="m-pred"><i class="emo">🔮</i><span>Calculando la tendencia…</span></div>
+      <div class="mini mut" style="display:flex;justify-content:space-between;border-top:1px solid var(--line);padding-top:10px"><span id="m-difuso">Difuso —</span><span id="m-arbol">Árbol de decisión —</span></div>
+    </section>
+  </div>
+  <section class="card porque" aria-label="Por qué decidió esto">
+    <div style="display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap"><h2><i class="emo">🧠</i>¿Por qué decidió esto?</h2><span class="mini mut">Reglas de lógica difusa activas ahora y con qué fuerza (0–100 %)</span></div>
+    <div id="m-reglas" style="margin-top:8px"></div>
+  </section>
+  <div class="indic" id="m-indic"></div>
+  <div class="fila">
+    <section class="card" style="flex:1 1 360px;display:flex;gap:18px;align-items:center;flex-wrap:wrap" aria-label="Dispositivo">
+      <div class="cara" aria-hidden="true"><div class="halo" id="m-halo"></div><div class="pant"><i id="m-ojo1"></i><i id="m-ojo2"></i></div></div>
+      <div style="flex:1 1 200px">
+        <h3>DESOFÍ</h3>
+        <div class="sub" id="m-disp">—</div>
+        <div class="fila" style="gap:8px;margin-top:10px">
+          <button class="btn chico" data-cmd="baja" aria-label="Bajar volumen"><i class="emo">🔉</i>Vol −</button>
+          <button class="btn chico" data-cmd="sube" aria-label="Subir volumen"><i class="emo">🔊</i>Vol +</button>
+          <button class="btn chico" data-cmd="luz"><i class="emo">💡</i>Halo</button>
+          <button class="btn chico" data-cmd="cuanto"><i class="emo">⏱️</i>¿Cuánto llevo?</button>
+          <button class="btn chico" id="b-jugar" title="Duelo de miradas: aguanta sin parpadear"><i class="emo">🎮</i>Jugar</button>
+        </div>
+      </div>
+    </section>
+    <section class="card" style="flex:1 1 360px;display:flex;flex-direction:column;gap:8px" aria-label="Último comando">
+      <div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><h3><i class="emo">💬</i>Último comando de voz</h3><button class="btn chico" data-ir="voz">Ver comandos</button></div>
+      <div id="m-voz" class="sub">Mantén presionado HABLAR en DESOFÍ y di un comando, o «Hey DESOFÍ, ¿cómo estás?».</div>
+    </section>
+  </div>
+</section>
+
+<!-- ============================================================ VOZ -->
+<section class="vista" id="v-voz">
+  <div class="cab">
+    <div><h1><i class="emo">🎙️</i>Voz y comandos</h1><div class="mut">Mantén presionado HABLAR en DESOFÍ, di el comando y suelta el botón</div></div>
+    <button class="btn lin" id="b-agregar"><i class="emo">✨</i>Agregar comando</button>
+  </div>
+  <section class="card" id="wizard" hidden aria-label="Agregar comando" style="border-color:var(--sun)"></section>
+  <section class="card" aria-label="Último reconocimiento" style="display:flex;flex-wrap:wrap;gap:20px;align-items:center">
+    <div style="flex:1 1 280px"><div class="peq mut" id="v-ultimo-hora">Último comando reconocido</div><div style="font-family:Fredoka,sans-serif;font-size:26px" id="v-ultimo">—</div><div class="peq mut" id="v-motores">—</div></div>
+    <div class="fila" style="gap:10px" id="v-motores-res"></div>
+  </section>
+  <section class="card" aria-label="Conversa con DESOFÍ">
+    <div style="display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap"><h2><i class="emo">💬</i>Conversa con DESOFÍ</h2>
+      <span class="mini mut">Dile «Hey DESOFÍ…» con HABLAR. Si te hace una pregunta, contéstale sin presionar nada. También puedes escribir.</span></div>
+    <div class="fila" style="margin-top:10px;gap:16px">
+      <div style="flex:2 1 380px;display:flex;flex-direction:column;gap:10px">
+        <div class="chat" id="c-chat"><div class="ella">¡Hola! Pregúntame cómo me ves, la hora, un chiste o pídeme una respiración guiada.</div></div>
+        <form id="c-form" class="fila" style="gap:8px"><label class="campo" style="flex:1"><span class="mini">Escríbele (útil si hay mucho ruido)</span><input type="text" id="c-texto" placeholder="¿Cómo me ves?" autocomplete="off"></label><button class="btn pri" style="align-self:flex-end">Enviar</button></form>
+      </div>
+      <div style="flex:1 1 240px"><div class="peq mut" style="margin-bottom:6px">Prueba con:</div><div class="ejemplos" id="c-ej"></div></div>
+    </div>
+  </section>
+  <div class="fila">
+    <section class="card" style="flex:3 1 480px" aria-label="Comandos">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap"><h2><i class="emo">🗣️</i>Comandos</h2><button class="btn pri" data-hablar title="Tecla H"><i class="emo">🎙️</i>Hablar con DESOFÍ</button></div>
+      <div class="rejilla" id="v-comandos"></div>
+      <h3 style="margin:18px 0 10px"><i class="emo">⭐</i>Mis comandos</h3>
+      <div class="rejilla" id="v-mios"></div>
+    </section>
+    <section class="card" style="flex:2 1 300px" aria-label="Historial">
+      <h2 style="margin-bottom:8px"><i class="emo">👂</i>Lo último que oyó</h2>
+      <div class="lista" id="v-hist"></div>
+      <div class="mini mut" style="margin-top:8px">Los clips se guardan en logs\voz_pc\ y sirven como datos nuevos para el modelo de voz.</div>
+    </section>
+  </div>
+</section>
+
+<!-- ============================================================ SESIÓN -->
+<section class="vista" id="v-sesion">
+  <div class="cab"><div><h1><i class="emo">📊</i>Sesión e historial</h1><div class="mut" id="s-sub">—</div></div>
+    <button class="btn" id="b-abrir-logs">Abrir carpeta de sesiones</button></div>
+  <div class="indic" id="s-resumen"></div>
+  <section class="card" aria-label="Gráfica">
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;margin-bottom:10px">
+      <h2><i class="emo">📉</i>Fatiga durante la sesión</h2>
+      <div class="peq sub" style="display:flex;flex-wrap:wrap;gap:14px">
+        <span><span class="dot" style="background:var(--acc)"></span>Monitoreo 0–34</span><span><span class="dot" style="background:var(--sun)"></span>Precaución 35–59</span>
+        <span><span class="dot" style="background:var(--ora)"></span>Alerta 60–79</span><span><span class="dot" style="background:var(--red)"></span>Crítico 80+</span></div>
+    </div>
+    <svg id="s-graf" viewBox="0 0 1000 260" style="width:100%;display:block" role="img" aria-label="Línea de fatiga en el tiempo"></svg>
+  </section>
+  <div class="fila">
+    <section class="card" style="flex:1 1 360px" aria-label="Eventos"><h2 style="margin-bottom:8px"><i class="emo">🔔</i>Eventos</h2><div id="s-eventos"></div></section>
+    <section class="card" style="flex:1 1 360px" aria-label="Sesiones anteriores"><h2 style="margin-bottom:8px"><i class="emo">🗓️</i>Sesiones</h2>
+      <div style="overflow-x:auto"><table><thead><tr><th>Día</th><th>Duración</th><th>Promedio</th><th>Máxima</th><th>Alertas</th><th></th></tr></thead><tbody id="s-tabla"></tbody></table></div></section>
+  </div>
+</section>
+
+<!-- ============================================================ ENTRENAR -->
+<section class="vista" id="v-entrenar">
+  <div class="cab"><div><h1><i class="emo">🧠</i>Entrenar · Conóceme</h1><div class="mut">Di «conóceme» o usa los botones: DESOFÍ te guía para tomar muestras de tu cara y de tu voz</div></div></div>
+  <div class="fila">
+    <section class="card" style="flex:3 1 480px;display:flex;flex-direction:column;gap:14px" aria-label="Sesión guiada">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px"><h2><i class="emo">🎯</i>Sesión guiada</h2>
+        <div class="fila" style="gap:8px"><button class="btn chico pri" id="b-cap-cara"><i class="emo">🙂</i>Mi cara</button><button class="btn chico sol" id="b-cap-voz"><i class="emo">🎤</i>Mi voz</button></div></div>
+      <div class="fila" style="align-items:stretch">
+        <div class="camara" style="flex:1 1 260px"><img id="e-video" alt="Vista de la cámara para la sesión guiada"></div>
+        <div style="flex:1 1 240px;display:flex;flex-direction:column;gap:10px" id="e-cap"></div>
+      </div>
+      <ol class="pasos" id="e-pasos"></ol>
+    </section>
+    <section class="card" style="flex:2 1 300px;display:flex;flex-direction:column;gap:12px" aria-label="Modelos">
+      <h2><i class="emo">🤖</i>Tus modelos</h2>
+      <div style="border:1px solid var(--lila);border-radius:18px;padding:14px;background:rgba(199,155,255,.08);display:flex;flex-direction:column;gap:8px">
+        <button class="btn pri" id="b-todo" style="min-height:54px;font-size:16px"><i class="emo">🚀</i>Entrenar todo con todos mis datos</button>
+        <label class="mini sub" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="b-todo-completo"> Incluir reentrenamiento completo de ojos (20–40 min más)</label>
+        <div class="mini mut">Junta Conóceme, segundo plano, dudosas, fatiga y bostezos. Entrena cada modelo y se queda con el de mayor exactitud.</div>
+        <div id="e-todo"></div>
+      </div>
+      <div id="e-modelos" style="display:flex;flex-direction:column;gap:10px"></div>
+      <div id="e-entreno"></div>
+    </section>
+  </div>
+  <section class="card" style="display:flex;flex-direction:column;gap:12px" aria-label="Entrenar mi fatiga">
+    <div style="display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap"><h2><i class="emo">🧪</i>Entrenar mi fatiga y mis bostezos</h2>
+      <span class="mini mut">DESOFÍ aprende cómo te ves TÚ activo y cansado (regresión logística con tus datos)</span></div>
+    <div class="sesiones-f">
+      <button class="btn" data-sesion="normal"><i class="emo">😃</i><b>Mi estado normal</b><span class="mini mut">2 min · trabajas como siempre</span></button>
+      <button class="btn" data-sesion="cansado"><i class="emo">😪</i><b>Actuar cansado</b><span class="mini mut">2 min · ojos pesados, bostezos, cabeceos</span></button>
+      <button class="btn" data-sesion="bostezo"><i class="emo">🥱</i><b>Mis bostezos</b><span class="mini mut">50 s · bostezos, callado y hablando</span></button>
+    </div>
+    <div class="fila" style="gap:16px;align-items:flex-start"><div style="flex:1 1 280px" id="f-estado"></div><div style="flex:1 1 280px" class="pesos" id="f-pesos"></div></div>
+  </section>
+  <section class="card" style="display:flex;flex-direction:column;gap:14px" aria-label="Aprendizaje en segundo plano">
+    <div class="interruptor"><div class="txt"><h2><i class="emo">🌙</i>Aprendizaje en segundo plano</h2><div class="peq mut">Mientras DESOFÍ está encendida guarda recortes pequeños de ojos y boca (nunca video) para mejorar sus datasets.</div></div>
+      <button class="sw" id="b-fondo" aria-label="Aprendizaje en segundo plano" aria-pressed="false"></button></div>
+    <div class="indic" id="e-fondo"></div>
+    <div class="fila" style="align-items:center">
+      <div style="flex:1 1 280px"><div class="peq sub" style="display:flex;justify-content:space-between"><span>Espacio usado</span><span id="e-mb">—</span></div>
+        <div class="barra" style="height:10px;margin-top:6px"><i id="e-mb-barra" style="width:0;background:var(--acc)"></i></div>
+        <div class="mini mut" id="e-carpeta" style="margin-top:4px;overflow-wrap:anywhere">—</div></div>
+      <button class="btn" id="b-fondo-borrar">Borrar todo</button>
+    </div>
+    <div><h3 style="margin-bottom:6px"><i class="emo">🤔</i>Muestras dudosas: ¿qué es cada una?</h3><div class="mini mut" style="margin-bottom:10px">El modelo no estaba seguro. Tu respuesta las convierte en datos etiquetados para el próximo entrenamiento.</div>
+      <div class="fila" style="gap:12px" id="e-dudosas"></div></div>
+  </section>
+</section>
+
+<!-- ============================================================ AJUSTES -->
+<section class="vista" id="v-ajustes">
+  <div class="cab"><div><h1><i class="emo">🛠️</i>Ajustes</h1><div class="mut">Se guardan en 04_vision\app_config.json</div></div>
+    <div class="fila" style="gap:10px"><button class="btn" id="b-guardar">Guardar</button><button class="btn pri" id="b-guardar-reiniciar">Guardar y reiniciar</button></div></div>
+  <div class="grid2">
+    <section class="card" style="display:flex;flex-direction:column;gap:14px"><h2><i class="emo">🔌</i>Conexión y cámara</h2>
+      <label class="campo">Puerto USB de DESOFÍ<select data-k="puerto" id="a-puerto"></select></label>
+      <label class="campo">Cámara (índice)<input type="number" min="0" max="7" data-k="camara"></label>
+      <label class="campo">Motor de la cámara<select data-k="motor_camara"><option value="msmf">Media Foundation (30 FPS)</option><option value="dshow">DirectShow (15 FPS)</option></select></label>
+      <label class="campo">Detector de rostro<select data-k="detector_tipo"><option value="yunet">YuNet de OpenCV (rápido y robusto, recomendado)</option><option value="hog">HOG + SVM propio (el entrenado en clase)</option><option value="fijo">Sin detector: guía fija al centro</option></select></label>
+      <label class="campo">Video en la interfaz (cuadros por segundo)<input type="number" min="5" max="30" data-k="fps_video"></label>
+      <div class="interruptor"><div class="txt"><b>68 puntos de la cara</b><div class="mini mut">Boca (bostezo/habla), pupilas, giro y cabeceo</div></div><button class="sw" data-k="puntos_cara" aria-label="68 puntos"></button></div>
+      <div class="interruptor"><div class="txt"><b>Usar detector</b><div class="mini mut">Apagado: centra tu cara en la guía fija</div></div><button class="sw" data-k="usar_detector" aria-label="Usar detector"></button></div>
+    </section>
+    <section class="card" style="display:flex;flex-direction:column;gap:14px"><h2><i class="emo">🔊</i>Voz</h2>
+      <label class="campo">Reconocimiento en la PC<select data-k="voz"><option value="auto">Google + Vosk (recomendado)</option><option value="vosk">Solo Vosk (sin internet)</option><option value="google">Solo Google</option><option value="off">Apagado (solo el modelo de la ESP32)</option></select></label>
+      <div class="interruptor"><div class="txt"><b>Repetir las frases de DESOFÍ en la laptop</b><div class="mini mut">Apagado: solo suenan en la bocina de DESOFÍ</div></div><button class="sw" data-k="frases_pc" aria-label="Frases por la laptop"></button></div>
+      <div class="interruptor"><div class="txt"><b>Frases nuevas habladas</b><div class="mini mut">Repite tu comando nuevo, guía «Conóceme» y avisos (voz neuronal por la bocina elegida abajo)</div></div><button class="sw" data-k="hablar_pc" aria-label="Voz de la PC"></button></div>
+      <div class="interruptor"><div class="txt"><b>Platicar con DESOFÍ</b><div class="mini mut">«Hey DESOFÍ, ¿cómo estás?», la hora, chistes, cómo te ve…</div></div><button class="sw" data-k="dialogos" aria-label="Diálogos"></button></div>
+      <div class="interruptor"><div class="txt"><b>Contestar sin presionar HABLAR</b><div class="mini mut">Cuando DESOFÍ pregunta algo, escucha tu respuesta 5 s sola</div></div><button class="sw" data-k="escucha_seguimiento" aria-label="Escucha de seguimiento"></button></div>
+      <label class="campo">¿Por dónde habla DESOFÍ?<select data-k="salida_audio"><option value="desofi">🔈 Por la bocina de DESOFÍ (recomendado)</option><option value="pc">💻 Por la laptop</option><option value="ambos">Las dos</option></select></label>
+      <div class="interruptor"><div class="txt"><b>Si DESOFÍ no está conectada, usar la laptop</b><div class="mini mut">Respaldo para no perder los avisos</div></div><button class="sw" data-k="audio_respaldo_pc" aria-label="Respaldo laptop"></button></div>
+      <div><b>Voz de DESOFÍ</b> <span class="mini mut">(una sola voz para todo: la app y, al aplicarla, las frases del firmware)</span></div>
+      <div id="a-voces" style="display:flex;flex-direction:column;gap:6px"></div>
+      <div class="fila" style="gap:8px"><button class="btn chico" id="b-voz-instalar" hidden><i class="emo">⬇️</i>Instalar voces neurales</button><button class="btn chico sol" id="b-voz-fw"><i class="emo">📟</i>Aplicar esta voz a las frases del firmware</button></div>
+      <div class="mini sub" id="a-voz-estado"></div>
+      <div class="interruptor"><div class="txt"><b>Vida propia</b><div class="mini mut">DESOFÍ reacciona con animaciones: te saluda al llegar, duerme si te vas, para la oreja si hablas…</div></div><button class="sw" data-k="vida_propia" aria-label="Vida propia"></button></div>
+      <label class="campo">Página de «Abrir mi música»<input type="text" data-k="musica"></label>
+    </section>
+    <section class="card" style="display:flex;flex-direction:column;gap:14px"><h2><i class="emo">☕</i>Descansos y luz</h2>
+      <label class="campo">Recordar un descanso cada (minutos)<input type="number" min="10" max="180" step="5" data-k="descanso_min"></label>
+      <label class="campo">Aviso de poca luz debajo de (brillo 0–255)<input type="number" min="10" max="200" data-k="poca_luz"></label>
+      <div class="mini mut">Niveles de fatiga (los mismos del firmware): precaución desde 35, alerta desde 60, crítico desde 80.</div>
+      <div class="interruptor"><div class="txt"><b>Fatiga gradual (v2)</b><div class="mini mut">Un cierre aislado de 2 s llega a alerta, no a crítico. Suma ojos cansados, parpadeo lento y voz arrastrada</div></div><button class="sw" data-k="fatiga_v2" aria-label="Fatiga v2"></button></div>
+      <div class="interruptor"><div class="txt"><b>Cerrar la app al cerrar la ventana</b><div class="mini mut">Libera la cámara y el USB ~2 min después de cerrar la ventana</div></div><button class="sw" data-k="auto_cerrar" aria-label="Cierre automático"></button></div>
+    </section>
+    <section class="card" style="display:flex;flex-direction:column;gap:14px"><h2><i class="emo">💾</i>Datos y entrenamiento</h2>
+      <label class="campo">Tu nombre (carpeta de tus muestras)<input type="text" data-k="persona"></label>
+      <label class="campo">Carpeta de datos (memoria)<input type="text" data-k="datos"></label>
+      <label class="campo">Límite del segundo plano (MB)<input type="number" min="50" max="5000" step="50" data-k="fondo_limite_mb"></label>
+      <div class="interruptor"><div class="txt"><b>Entrenar solo (afinado automático)</b><div class="mini mut">Al terminar Conóceme y cada N fotos nuevas; solo cambia el modelo si mejora</div></div><button class="sw" data-k="afinar_auto" aria-label="Afinado automático"></button></div>
+      <label class="campo">Afinar cada (fotos nuevas)<input type="number" min="100" max="3000" step="50" data-k="afinar_cada"></label>
+    </section>
+    <section class="card" style="display:flex;flex-direction:column;gap:10px"><h2><i class="emo">💚</i>Bienestar</h2>
+      <div class="interruptor"><div class="txt"><b>Cuidado de tus ojos</b><div class="mini mut">Regla 20-20-20, aviso si estás muy cerca de la pantalla y si parpadeas poco</div></div><button class="sw" data-k="cuidado_vista" aria-label="Cuidado de la vista"></button></div>
+      <div class="interruptor"><div class="txt"><b>Respiración guiada en los descansos</b><div class="mini mut">Al empezar un descanso, DESOFÍ te guía 4 respiraciones</div></div><button class="sw" data-k="respirar_en_descanso" aria-label="Respiración en descansos"></button></div>
+    </section>
+    <section class="card" style="display:flex;flex-direction:column;gap:10px"><h2><i class="emo">📱</i>Ver en el celular</h2>
+      <div class="interruptor"><div class="txt"><b>Permitir verla desde el celular</b><div class="mini mut">Misma red Wi-Fi. Se aplica al reiniciar la app; Windows puede pedir permiso de red (elige «Redes privadas»)</div></div><button class="sw" data-k="acceso_celular" aria-label="Acceso desde el celular"></button></div>
+      <div class="fila" style="gap:14px;align-items:center"><div id="c-qr"></div><div class="peq sub" id="c-url" style="flex:1 1 200px;word-break:break-all">Apagado</div></div>
+    </section>
+    <section class="card" style="display:flex;flex-direction:column;gap:10px"><h2><i class="emo">📺</i>Pantalla de DESOFÍ</h2>
+      <div class="sub">La cara se gira 180° desde el firmware (<b>PANTALLA_ROTACION 2</b> en config.h) porque en la carcasa v5 la pantalla va con los pines hacia arriba.</div>
+      <div class="mini mut">Para cambiarlo: pon 0 o 2 en config.h y vuelve a subir desofi_fw.</div>
+      <div class="interruptor"><div class="txt"><b>Animaciones en el display</b><div class="mini mut">Una animación distinta por vista y por acción (necesita el firmware del 7 dic)</div></div><button class="sw" data-k="animaciones" aria-label="Animaciones"></button></div>
+      <div class="mini mut">Probar una animación:</div>
+      <div class="fila" id="a-anims" style="gap:6px;flex-wrap:wrap"></div>
+      <h2 style="margin-top:10px"><i class="emo">🔧</i>Motor</h2>
+      <div class="mini mut" id="a-motor">—</div>
+      <button class="btn" id="b-reiniciar">Reiniciar cámara, voz y conexión</button>
+    </section>
+  </div>
+</section>
+<div class="aprende" id="aprende" hidden><div class="caja">
+  <div style="display:flex;gap:18px;align-items:center"><div class="cerebro">🧠</div><div style="flex:1"><h2 id="apr-tit" style="font-size:26px">DESOFÍ está aprendiendo</h2><div class="sub" id="apr-sub">Juntando todos tus datos…</div></div></div>
+  <div class="chips-d" id="apr-datos"></div>
+  <div><div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px"><b id="apr-pct" style="font-family:Fredoka,sans-serif;font-size:34px">0 %</b><span class="sub" id="apr-tiempo">calculando…</span></div><div class="barra-g"><i id="apr-barra" style="width:0%"></i></div></div>
+  <div id="apr-pasos"></div>
+  <div class="log" id="apr-log" style="max-height:60px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></div>
+  <div class="fila" style="gap:10px;justify-content:flex-end"><button class="btn" id="apr-cancelar" hidden>Cancelar</button><button class="btn pri" id="apr-empezar" hidden><i class="emo">🚀</i>Empezar</button><button class="btn" id="apr-min">Seguir usando DESOFÍ</button></div>
+</div></div>
+<div class="apr-pill" id="apr-pill" hidden><span class="emo">🧠</span><span id="apr-pill-txt">Aprendiendo…</span></div>
+<div class="respira" id="respira" hidden><div style="display:flex;flex-direction:column;align-items:center;gap:22px"><div class="circ"><span id="r-txt">Inhala</span></div>
+  <div class="sub" id="r-sub">Respiración guiada · sigue el círculo</div><button class="btn" id="r-fin">Terminar</button></div></div>
+</main>
+</div>
+<div class="toast" id="toast" aria-live="polite"></div>
+
+<script>
+(() => {
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const COL = {monitoreo: '#6fd6c4', precaucion: '#f4c95d', alerta: '#f2a065', critico: '#ff7a7a', info: '#a9a7bd', voz: '#8fb4ff'};
+const CONSEJO = {monitoreo: 'Vas bien. DESOFÍ sigue observando en silencio.', precaucion: 'Empiezas a parpadear más lento. Un vaso de agua o estirarte ayuda.',
+  alerta: 'Varios cierres largos o bostezos. Toma una pausa de 5 minutos.', critico: 'Tus ojos se cierran por más de 2 segundos. Detente y descansa ahora.'};
+const CMDS = [['si', 'sí', 'Confirma lo que DESOFÍ pregunta'], ['no', 'no', 'Rechaza lo que DESOFÍ pregunta'], ['pausa', 'pausa', 'Empieza un descanso de 5 minutos'],
+  ['cancela', 'cancela', 'Termina la pausa o la acción en curso'], ['estoy_bien', 'estoy bien', 'Descarta la alerta actual'], ['cuanto', 'cuánto llevo', 'Dice el tiempo de la sesión'],
+  ['repite', 'repite', 'Repite lo último que dijo'], ['sube', 'sube', 'Sube el volumen'], ['baja', 'baja', 'Baja el volumen'], ['ayuda', 'ayuda', 'Dice qué comandos hay'],
+  ['luz', 'luz', 'Prende o apaga el halo'], ['', 'conóceme', 'Abre la sesión guiada para aprender tu cara (lo reconoce la PC)'], ['', 'agrega un comando', 'Abre el asistente de comando nuevo (PC)']];
+const ICO = {'Cabeceos': '🙇', 'Boca ahora': '👄', 'PERCLOS': '👁️', 'Parpadeos por minuto': '😉', 'Bostezos': '🥱', 'Cierre más largo': '⏳', 'Ojos cansados': '😵‍💫', 'Parpadeo promedio': '🐢', 'Microsueños': '💤', 'Voz arrastrada': '🗯️',
+  'Tiempo frente a la pantalla': '⏰', 'Fatiga promedio': '📊', 'Fatiga máxima': '🔺', 'Alertas': '🔔', 'Recortes de ojos': '👀', 'Recortes de boca': '👄', 'Clips de voz': '🎧', 'Dudosas por revisar': '🤔'};
+const ETQ = {abiertos: '👁️ abiertos', cerrados: '😑 cerrados', cerrada: '😶 callado', hablando: '🗣️ hablando', bostezo: '🥱 bostezando'};
+const ICO_CMD = {si: '👍', no: '👎', pausa: '☕', cancela: '✋', estoy_bien: '💪', cuanto: '⏱️', repite: '🔁', sube: '🔊', baja: '🔉', ayuda: '🆘', luz: '💡', '': '🧠'};
+// 7 dic (2): desde el celular cada petición lleva la clave del QR (?k=…)
+const K = new URLSearchParams(location.search).get('k');
+const urlK = u => K ? u + (u.includes('?') ? '&' : '?') + 'k=' + encodeURIComponent(K) : u;
+if (K) { const f0 = window.fetch.bind(window); window.fetch = (u, o) => f0(typeof u === 'string' && u.startsWith('/') ? urlK(u) : u, o); }
+const SALIDA_COL = {baja: 'var(--acc)', media: 'var(--sun)', alta: 'var(--ora)', critica: 'var(--red)'};
+const EJEMPLOS = ['¿Cómo estás?', '¿Cómo me ves?', '¿Qué hora es?', 'Cuéntame un chiste', '¿Quién te hizo?', '¿Cómo funcionas?', 'Vamos a respirar', '¿Cuándo me voy a cansar?', 'Dame un consejo', 'Gracias'];
+let E = null, vista = 'monitoreo', cfg = null, wizKey = '', entrenarT = 0, sesionesT = 0, avisoVisto = '';
+
+async function api(accion, extra = {}) {
+  const r = await fetch('/api/accion', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({accion, ...extra})});
+  return r.json().catch(() => ({}));
+}
+const fmtMin = s => s >= 3600 ? `${Math.floor(s / 3600)} h ${String(Math.floor(s % 3600 / 60)).padStart(2, '0')} min` : `${Math.floor(s / 60)} min`;
+function toast(t) { const d = document.createElement('div'); d.textContent = t; $('#toast').append(d); setTimeout(() => d.remove(), 6000); }
+
+// ---------------- navegación
+function ir(v) {
+  vista = v;
+  $$('nav button.item').forEach(b => b.setAttribute('aria-current', b.dataset.v === v ? 'page' : 'false'));
+  $$('.vista').forEach(s => s.classList.toggle('on', s.id === 'v-' + v));
+  // las vistas de cámara solo piden video cuando se ven (cada una es una conexión)
+  $('#m-video').src = v === 'monitoreo' ? urlK('/video') : '';
+  $('#e-video').src = v === 'entrenar' ? urlK('/video') : '';
+  if (v === 'ajustes') cargarAjustes();
+  if (v === 'entrenar') { entrenarT = 0; }
+  if (v === 'sesion') { sesionesT = 0; }
+  api('vista', {vista: v});  // DESOFÍ hace una animación distinta en cada vista
+  render();
+}
+$$('nav button.item').forEach(b => b.onclick = () => ir(b.dataset.v));
+document.addEventListener('click', e => { const b = e.target.closest('[data-ir]'); if (b) ir(b.dataset.ir); });
+document.addEventListener('click', async e => { const b = e.target.closest('[data-cmd]'); if (b) { const r = await api('cmd', {cmd: b.dataset.cmd}); if (!r.ok) toast('DESOFÍ no está conectada'); } });
+
+// ---------------- monitoreo
+$('#b-pausa-envio').onclick = () => api('pausar_envio');
+$('#b-descanso').onclick = async () => { const p = E && E.disp.pausa; await api('cmd', {cmd: p ? 'cancela' : 'pausa'}); };
+
+function renderMonitoreo() {
+  const v = E.vision, n = E.nivel, c = COL[n];
+  $('#m-sesion').textContent = `Sesión de hoy · ${fmtMin(E.sesion_seg)} frente a la pantalla · ${E.min_sin_descanso} min sin descanso`;
+  $('#b-pausa-envio').innerHTML = v.pausa_envio ? '<i class="emo">▶️</i>Reanudar monitoreo' : '<i class="emo">⏸️</i>Pausar monitoreo';
+  $('#b-descanso').innerHTML = E.disp.pausa ? '<i class="emo">💪</i>Terminar el descanso' : '<i class="emo">☕</i>Tomar un descanso';
+  document.body.dataset.nivel = v.rostro ? n : 'monitoreo';
+  const velo = $('#m-velo'); velo.hidden = !v.cargando; velo.textContent = v.texto || '';
+  $('#m-fps').textContent = `En vivo · ${v.fps} fps${v.fps_camara ? ` (cámara ${Math.round(v.fps_camara)})` : ''}`;
+  $('#m-rostro').textContent = v.rostro ? `${v.ojos === 'cerrados' ? '😑' : '👁️'} ojos ${v.ojos || '—'}${v.p_abierto != null ? ' · ' + v.p_abierto.toFixed(2) : ''}${v.boca ? ` · ${{cerrada: '😶 callado', hablando: '🗣️ hablando', bostezo: '🥱 bostezando'}[v.boca] || v.boca}` : ''}` : '🙈 sin rostro';
+  $('#m-luz').hidden = !v.poca_luz;
+  const av = $('#m-vista'); av.hidden = !E.aviso_vista; av.textContent = E.aviso_vista || '';
+  $$('[data-marcas]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.marcas === ((cfg && cfg.marcas) || 'sutil'))));
+  const pr = v.prediccion || {}; $('#m-pred span').textContent = pr.texto || 'Calculando la tendencia…';
+  const rg = v.reglas || [];
+  $('#m-reglas').innerHTML = rg.length ? rg.map(r => `<div class="regla"><b>${esc(r.regla)}</b><div><div class="peq">${esc(r.texto)}</div><div class="barra" style="margin-top:4px"><i style="width:${Math.round(r.fuerza * 100)}%;background:${SALIDA_COL[r.salida] || 'var(--acc)'}"></i></div></div><span class="tag" style="background:${SALIDA_COL[r.salida] || 'var(--acc)'}">${Math.round(r.fuerza * 100)} %</span></div>`).join('')
+    : `<div class="mut peq">${v.motor_fatiga === 'v2' ? 'Esperando datos (los primeros segundos calibran)…' : 'Activa «Fatiga gradual (v2)» en Ajustes para ver las reglas.'}</div>`;
+  const rs = E.respiracion || {}; $('#respira').hidden = !rs.activa;
+  if (rs.activa) { const dt = Date.now() / 1000 - rs.inicio; $('#r-txt').textContent = dt < 0 ? 'Prepárate' : (dt % 8 < 4 ? 'Inhala' : 'Exhala'); $('#r-sub').textContent = dt < 0 ? 'Respiración guiada · sigue el círculo' : `Respiración ${Math.min(rs.ciclos, Math.floor(dt / 8) + 1)} de ${rs.ciclos}`; }
+  const cab = $('#m-cabeza'); cab.hidden = v.yaw == null; if (v.yaw != null) cab.textContent = `🧭 giro ${v.yaw > 0 ? '→' : '←'} ${Math.abs(v.yaw)}° · cabeza ${v.pitch < -8 ? '⬇' : v.pitch > 8 ? '⬆' : '•'} ${Math.abs(v.pitch)}°`;
+  const md = v.modelos || {};
+  $('#m-modelos').textContent = `Detector: ${md.detector || '—'} · Ojos: ${md.ojos || '—'} · Boca: ${md.bocas || '—'} · ${v.motor_fatiga === 'v2' ? 'Fatiga v2 (R1–R22, gradual + modelo personal)' : 'Motor difuso R1–R9'}`;
+  $('#m-num').textContent = Math.round(v.fatiga);
+  const arco = $('#m-arco'); arco.setAttribute('stroke', c); arco.setAttribute('stroke-dasharray', `${(263.9 * v.fatiga / 100).toFixed(1)} 400`);
+  const pill = $('#m-pill'); pill.textContent = ({monitoreo: '😊 ', precaucion: '🥱 ', alerta: '😪 ', critico: '🚨 '}[n] || '') + E.nivel_nombre; pill.style.background = c;
+  $('#m-consejo').textContent = v.rostro ? CONSEJO[n] : 'No veo tu cara: acomódate frente a la cámara.';
+  $('#m-difuso').textContent = `Difuso ${Math.round(v.fatiga)}`; $('#m-arbol').textContent = `Árbol de decisión ${Math.round(v.arbol)}`;
+  $('#m-indic').innerHTML = [['PERCLOS · últimos 60 s', `${v.perclos.toFixed(0)} %`, 'tiempo con los ojos cerrados'], ['Parpadeos por minuto', v.parpadeos.toFixed(0), 'lo normal es 15–20'],
+    ['Bostezos · últimos 5 min', v.bostezos, 'boca abierta más de 1 s'], ['Cierre más largo · 30 s', `${v.cierre_max.toFixed(1)} s`, v.motor_fatiga === 'v2' ? '1 aislado = alerta; 2 en 1 min = crítico' : 'más de 2 s es crítico'],
+    ...(v.motor_fatiga === 'v2' ? [['Ojos cansados', `${Math.round(v.ojos_cansados || 0)} %`, v.linea_base ? 'párpados más caídos que tu normal' : 'aprendiendo tu normal (3 min)'],
+      ['Parpadeo promedio', `${(v.dur_parpadeo || 0).toFixed(2)} s`, 'lento si pasa de 0.35 s'], ['Microsueños · 60 s', v.microsuenos || 0, 'cierres de más de 1.5 s'],
+      ['Voz arrastrada', `${Math.round(v.voz_lenta || 0)} %`, 'más lenta que tus primeros comandos'],
+      ['Cabeceos · 5 min', v.cabeceos || 0, 'la cabeza cae con los ojos cerrados'],
+      ['Boca ahora', v.boca_probs ? `${Math.round(v.boca_probs[1] * 100)} %` : '—', v.boca_probs ? `bostezo · habla ${Math.round(v.boca_probs[2] * 100)} % · MAR ${v.mar ?? '—'}` : 'sin 68 puntos']] : [])]
+    .map(([a, b, d]) => `<div class="ind"><span class="ico">${ICO[a.split(' ·')[0]] || '✨'}</span><div class="peq mut">${a}</div><b>${esc(b)}</b><div class="mini mut">${d}</div></div>`).join('');
+  $('#m-halo').style.boxShadow = `0 0 0 5px ${c}, 0 0 26px 6px ${c}`;
+  const alto = {monitoreo: 30, precaucion: 24, alerta: 14, critico: 6}[n] + 'px'; $('#m-ojo1').style.height = alto; $('#m-ojo2').style.height = alto;
+  const d = E.disp;
+  $('#m-disp').innerHTML = d.conectado ? `Conectada por ${esc(d.puerto)} · volumen ${d.vol ?? '—'} de 10${d.pausa ? ' · <b style="color:var(--sun)">en descanso</b>' : ''}${d.silencio ? ' · silenciada' : ''}`
+    : `<span style="color:var(--sun)">${esc(d.error || 'Sin conexión con DESOFÍ')}</span>`;
+  const u = E.voz[0];
+  $('#m-voz').innerHTML = u ? `<div style="font-family:Fredoka,sans-serif;font-size:24px">«${esc(u.texto || u.cmd)}»</div><div class="peq mut">${u.hora} · ${esc(u.cmd)} · ${esc(u.motor)} · ${Math.round(u.conf * 100)} %</div>`
+    : 'Mantén presionado HABLAR en DESOFÍ y di un comando.';
+}
+
+// ---------------- voz
+$('#b-agregar').onclick = () => api('wizard_abrir');
+function renderVoz() {
+  const u = E.voz[0];
+  $('#v-ultimo').textContent = u ? `«${u.texto || u.cmd}» → ${u.cmd}` : '—';
+  $('#v-ultimo-hora').textContent = u ? `Último comando · ${u.hora} · ${u.ms ? (u.ms / 1000).toFixed(1) + ' s' : ''}` : 'Todavía no hay comandos en esta sesión';
+  $('#v-motores').textContent = E.vision.motores || '';
+  $('#v-motores-res').innerHTML = u ? [['Google', u.google ? `«${u.google}»` : '—'], ['Vosk (sin internet)', u.vosk ? `«${u.vosk}» ${(+u.vosk_conf).toFixed(2)}` : '—'], ['Decisión', `${u.cmd} · ${Math.round(u.conf * 100)} %`]]
+    .map(([a, b], i) => `<div style="padding:10px 14px;border-radius:12px;border:1px solid ${i === 2 ? 'var(--acc)' : 'var(--line)'}"><div class="mini mut">${a}</div><div style="font-weight:700${i === 2 ? ';color:var(--acc)' : ''}">${esc(b)}</div></div>`).join('') : '';
+  $('#v-comandos').innerHTML = CMDS.map(([k, d, h]) => `<div class="cmd"><span class="ico">${d === 'agrega un comando' ? '✨' : ICO_CMD[k] || '🗣️'}</span><b>«${esc(d)}»</b><div class="peq sub">${esc(h)}</div></div>`).join('');
+  $('#v-mios').innerHTML = E.comandos.length ? E.comandos.map(c => `<div class="cmd mio"><span class="ico">⭐</span><div><b>«${esc(c.frase)}»</b><div class="peq sub">${esc(E.acciones[c.accion] || c.accion)}</div></div>
+    <button class="btn chico" data-borrar="${esc(c.frase)}" aria-label="Borrar ${esc(c.frase)}">Borrar</button></div>`).join('') : '<div class="mut peq">Todavía no tienes comandos propios.</div>';
+  $('#v-hist').innerHTML = E.voz.length ? E.voz.map(h => `<div><div style="min-width:0"><b>${esc(h.texto || '(sin texto)')}</b>${h.respuesta ? `<div class="peq" style="color:var(--acc)">🤖 ${esc(h.respuesta)}</div>` : ''}<div class="mini mut">${h.hora} · ${esc(h.motor)} → ${esc(h.cmd)}</div></div>
+    <div style="font-weight:700;white-space:nowrap;color:${h.conf >= 0.85 ? 'var(--acc)' : h.conf >= 0.6 ? 'var(--sun)' : 'var(--mut)'}">${Math.round(h.conf * 100)} %</div></div>`).join('') : '<div class="mut peq">Nada todavía.</div>';
+  renderWizard();
+}
+document.addEventListener('click', async e => { const b = e.target.closest('[data-borrar]'); if (b && confirm(`¿Borrar el comando «${b.dataset.borrar}»?`)) await api('borrar_comando', {frase: b.dataset.borrar}); });
+
+function renderWizard() {
+  const w = E.wizard, box = $('#wizard');
+  box.hidden = !w;
+  if (!w) { wizKey = ''; return; }
+  const key = JSON.stringify(w); if (key === wizKey) return; wizKey = key;
+  const pasos = ['Di la frase', 'Confirma', 'Elige qué hace', 'Guardado'], idx = {frase: 0, confirmar: 1, accion: 2, listo: 3}[w.paso];
+  const dice = {frase: w.error ? `Escuché «${w.frase}», pero ${w.error}. Dime otra frase.` : '¿Qué frase quieres usar?', confirmar: `Escuché «${w.frase}». ¿Es correcto?`,
+    accion: '¿Qué quieres que haga?', listo: `¡Listo! Ya puedes decir «${w.frase}».`}[w.paso];
+  const ayuda = {frase: 'Mantén HABLAR en DESOFÍ y dila (de 2 a 5 palabras, que no se parezca a otro comando). También puedes escribirla aquí abajo.',
+    confirmar: 'Responde «sí» o «no» con HABLAR, o usa los botones.', accion: 'Puede copiar un comando de DESOFÍ o abrir algo de la app: Conóceme (cara o voz) o afinar el modelo.', listo: `Acción: ${E.acciones[w.accion] || ''}. Lo encuentras en «Mis comandos».`}[w.paso];
+  let extra = '';
+  if (w.paso === 'frase') extra = `<form id="w-form" class="fila" style="gap:10px"><label class="campo" style="flex:1 1 260px">Escribir la frase<input type="text" id="w-texto" maxlength="60" placeholder="por ejemplo: hora de estirarme"></label><button class="btn" style="align-self:flex-end">Usar esta frase</button></form>`;
+  if (w.paso === 'confirmar') extra = `<div class="fila" style="gap:10px"><button class="btn" data-w="no">No, otra vez</button><button class="btn sol" data-w="si">Sí, es correcto</button></div>`;
+  if (w.paso === 'accion') extra = `<div class="acciones">${Object.entries(E.acciones).map(([k, t]) => `<button class="btn ${['pc_conoceme', 'pc_conoceme_voz', 'pc_afinar'].includes(k) ? 'nuevo' : ''}" data-acc="${k}">${esc(t)}</button>`).join('')}</div>`;
+  if (w.paso === 'listo') extra = `<div><button class="btn sol" data-w="cerrar">Terminar</button></div>`;
+  box.innerHTML = `<div style="display:flex;flex-direction:column;gap:16px">
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:center"><h2>Agregar un comando nuevo</h2><button class="btn chico" data-w="cerrar">${w.paso === 'listo' ? 'Cerrar' : 'Cancelar'}</button></div>
+    <ol class="pasos" style="--n:4">${pasos.map((p, i) => `<li class="${i <= idx ? 'on' : ''}">${i + 1} · ${p}</li>`).join('')}</ol>
+    <div class="fila" style="align-items:center"><div class="cara" style="width:72px;height:72px" aria-hidden="true"><div class="halo" style="box-shadow:0 0 0 4px var(--sun)"></div><div class="pant"><i style="height:22px;width:10px"></i><i style="height:22px;width:10px"></i></div></div>
+      <div style="flex:1 1 300px"><div class="peq mut">DESOFÍ dice</div><div style="font-family:Fredoka,sans-serif;font-size:24px">${esc(dice)}</div><div class="sub">${esc(ayuda)}</div></div></div>${extra}</div>`;
+  const f = $('#w-form'); if (f) f.onsubmit = ev => { ev.preventDefault(); const t = $('#w-texto').value.trim(); if (t) api('wizard_texto', {texto: t}); };
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-w]'); if (b) { const x = b.dataset.w; if (x === 'cerrar') api('wizard_cerrar'); else api('wizard_confirmar', {si: x === 'si'}); }
+  const a = e.target.closest('[data-acc]'); if (a) api('wizard_guardar', {accion_cmd: a.dataset.acc});
+});
+
+// ---------------- sesión
+$('#b-abrir-logs').onclick = () => toast('Las sesiones están en 04_vision\\logs\\app (un CSV por sesión)');
+function renderSesion() {
+  const s = E.stats;
+  $('#s-sub').textContent = `Hoy · ${fmtMin(E.sesion_seg)} · se guarda un CSV cada 5 s en logs\\app\\`;
+  $('#s-resumen').innerHTML = [['Tiempo frente a la pantalla', fmtMin(E.sesion_seg)], ['Fatiga promedio', s.prom], ['Fatiga máxima', s.max], ['Alertas · descansos', `${s.alertas} · ${s.descansos}`]]
+    .map(([a, b]) => `<div class="ind"><span class="ico">${ICO[a.split(' ·')[0]] || '✨'}</span><div class="peq mut">${a}</div><b>${esc(b)}</b></div>`).join('');
+  const P = E.puntos, X0 = 40, X1 = 990, y = v => 210 - v * 2;
+  let svg = `<rect x="40" y="10" width="950" height="40" fill="#ff7a7a" opacity=".08"/><rect x="40" y="50" width="950" height="40" fill="#f2a065" opacity=".08"/><rect x="40" y="90" width="950" height="50" fill="#f4c95d" opacity=".07"/>`;
+  [[80, 50], [60, 90], [35, 140], [0, 210]].forEach(([n, yy]) => { svg += `<line x1="40" y1="${yy}" x2="990" y2="${yy}" stroke="#2e3258"/><text x="30" y="${yy + 4}" fill="#a9a7bd" font-size="12" text-anchor="end">${n}</text>`; });
+  if (P.length > 1) {
+    const t0 = P[0][0], t1 = P[P.length - 1][0], ancho = Math.max(1, t1 - t0);
+    const pts = P.map(([t, f]) => `${(X0 + (X1 - X0) * (t - t0) / ancho).toFixed(1)},${y(f).toFixed(1)}`).join(' ');
+    svg += `<polyline points="${pts}" fill="none" stroke="#efe8d8" stroke-width="3" stroke-linejoin="round"/>`;
+    const u = P[P.length - 1]; svg += `<circle cx="${X1}" cy="${y(u[1])}" r="6" fill="${COL[E.nivel]}"/>`;
+    [0, 0.5, 1].forEach((k, i) => { const tt = t0 + ancho * k; svg += `<text x="${X0 + (X1 - X0) * k}" y="240" fill="#a9a7bd" font-size="12" text-anchor="${['start', 'middle', 'end'][i]}">${Math.round(tt / 60)} min</text>`; });
+  } else svg += `<text x="515" y="130" fill="#a9a7bd" font-size="14" text-anchor="middle">La gráfica aparece tras los primeros segundos con tu cara frente a la cámara</text>`;
+  $('#s-graf').innerHTML = svg;
+  $('#s-eventos').innerHTML = E.eventos.map(e => `<div class="ev"><span class="dot" style="background:${COL[e.tipo] || COL.info}"></span><div><div><b>${e.hora}</b> · ${esc(e.texto)}</div><div class="mini mut">${esc(e.det)}</div></div></div>`).join('');
+  if (Date.now() - sesionesT > 15000) { sesionesT = Date.now(); fetch('/api/sesiones').then(r => r.json()).then(rows => {
+    $('#s-tabla').innerHTML = rows.map(r => `<tr><td>${esc(r.dia)}${r.actual ? ' <span class="mini" style="color:var(--acc)">(hoy)</span>' : ''}</td><td>${esc(r.dur)}</td><td>${r.prom}</td><td style="font-weight:700;color:${COL[r.max >= 80 ? 'critico' : r.max >= 60 ? 'alerta' : r.max >= 35 ? 'precaucion' : 'monitoreo']}">${r.max}</td><td>${r.alertas}</td><td><a class="btn chico" href="${urlK('/api/reporte?s=' + encodeURIComponent(r.archivo))}" title="Descargar el reporte en PDF">📄 PDF</a></td></tr>`).join('') || '<tr><td colspan="6" class="mut">Sin sesiones guardadas todavía.</td></tr>'; }); }
+}
+
+// ---------------- entrenar
+$('#b-cap-cara').onclick = () => api('captura_iniciar', {tipo: 'cara'});
+$('#b-cap-voz').onclick = () => api('captura_iniciar', {tipo: 'voz'});
+$('#b-fondo').onclick = async () => { const on = $('#b-fondo').getAttribute('aria-pressed') !== 'true'; await api('config', {cfg: {fondo: on}}); $('#b-fondo').setAttribute('aria-pressed', on); if (cfg) cfg.fondo = on; };
+$('#b-fondo-borrar').onclick = async () => { if (confirm('¿Borrar todas las muestras de segundo plano? No se puede deshacer.')) { await api('fondo_borrar'); entrenarT = 0; } };
+function renderEntrenar() {
+  const c = E.captura, box = $('#e-cap');
+  if (!c) {
+    box.innerHTML = `<div class="peq mut">Elige qué quieres que aprenda</div><div style="font-family:Fredoka,sans-serif;font-size:24px;line-height:1.2">«Mi cara» o «Mi voz»</div>
+      <div class="sub">Mi cara: 5 pasos de 8–10 s (ojos abiertos, cerrados, parpadeo, bostezo y hablando). Mi voz: dices cada comando 5 veces con el botón HABLAR.</div>`;
+    $('#e-pasos').innerHTML = '';
+  } else {
+    const pct = c.fin ? 100 : Math.round(c.paso / c.total_pasos * 100);
+    const estado = c.fin ? '¡Listo!' : c.tipo === 'cara' ? (c.cuenta ? `Empieza en ${c.cuenta}…` : `Grabando · faltan ${c.restante} s · ${c.n} muestras`) : `${c.n} de ${c.veces}`;
+    box.innerHTML = `<div class="peq mut">${c.nombre ? esc(c.nombre) + ' · ' : ''}Paso ${Math.min(c.paso + 1, c.total_pasos)} de ${c.total_pasos} · ${esc(estado)}</div>
+      <div style="font-family:Fredoka,sans-serif;font-size:24px;line-height:1.2">${c.fin ? esc(c.fin_msg || '¡Gracias! Ya te conozco un poco mejor') : '«' + esc(c.instruccion) + '»'}</div>
+      <div class="sub">${c.fin ? `Guardé ${c.total} muestras nuevas.` : esc(c.detalle)}</div>
+      <div class="barra"><i style="width:${pct}%"></i></div>
+      <div class="fila" style="gap:10px;margin-top:auto"><button class="btn" id="b-cap-fin">${c.fin ? 'Cerrar' : 'Cancelar'}</button></div>`;
+    $('#b-cap-fin').onclick = () => api('captura_cancelar');
+    $('#e-pasos').style.setProperty('--n', c.pasos.length);
+    $('#e-pasos').innerHTML = c.pasos.map((p, i) => `<li class="${i < c.paso || c.fin ? 'on' : i === c.paso ? 'on' : ''}">${i < c.paso || c.fin ? '✓ ' : ''}${esc(p)}</li>`).join('');
+  }
+  const en = E.entreno;
+  let h = '';
+  if (en.estado === 'corriendo') h = `<div class="peq" style="color:var(--sun)">${en.modelo === 'afinar' ? 'Afinando la CNN de ojos con tus fotos… (1–3 min)' : `Entrenando ${esc(en.modelo)}… (puede tardar de 10 a 40 min; la app sigue funcionando)`}</div>`;
+  if (en.estado === 'error') h = `<div class="peq" style="color:var(--red)">El entrenamiento falló: revisa el registro.</div>`;
+  if (en.estado === 'sin_mejora') h = `<div class="peq" style="color:var(--sun)">🤏 El afinado no superó al modelo actual: se queda el actual. Junta más fotos (Conóceme) y se intenta solo otra vez.</div>`;
+  const af = E.afinar || {}, cal = E.calibracion || {};
+  h = `<div class="peq sub" style="margin-bottom:6px">🔁 Aprendizaje automático: ${af.auto ? `<b style="color:var(--acc)">encendido</b> · se afina solo al terminar Conóceme y cada ${af.cada} fotos nuevas (${Math.max(0, (af.fotos || 0) - (af.ultimo || 0))} de ${af.cada})` : 'apagado (Ajustes)'}</div>`
+    + `<div class="peq sub" style="margin-bottom:8px">🎚️ Calibración personal: ${cal.ear_abierto ? `ojos abiertos ${cal.ear_abierto.toFixed(2)}${cal.ear_cerrado != null ? ' · cerrados ' + cal.ear_cerrado.toFixed(2) : ''}${cal.mar_bostezo ? ' · bostezo ' + cal.mar_bostezo.toFixed(2) : ''}` : 'todavía no: haz «Conóceme · Mi cara» (ajusta los umbrales a TU cara)'}</div>` + h;
+  if (en.estado === 'listo' && en.resultado) { const r = en.resultado, mejor = r.actual == null || (r.nuevo || 0) > r.actual;
+    h = `<div class="peq">Nuevo: <b>${r.nuevo != null ? (r.nuevo * 100).toFixed(1) + ' %' : '—'}</b> · actual: ${r.actual != null ? (r.actual * 100).toFixed(1) + ' %' : '—'} (prueba pública)</div>
+      ${r.usuario != null ? `<div class="peq">Contigo: ${r.usuario_antes != null ? (r.usuario_antes * 100).toFixed(1) + ' % → ' : ''}<b>${(r.usuario * 100).toFixed(1)} %</b></div>` : ''}
+      <button class="btn ${mejor ? 'pri' : ''}" id="b-usar">${mejor ? 'Usar el modelo nuevo' : 'El actual es mejor: usar el nuevo de todos modos'}</button>`; }
+  if (en.log.length) h += `<div class="log">${esc(en.log.join('\n'))}</div>`;
+  $('#e-entreno').innerHTML = h;
+  const bu = $('#b-usar'); if (bu) bu.onclick = () => api('usar_modelo_nuevo');
+  if (Date.now() - entrenarT > 4000) { entrenarT = Date.now(); fetch('/api/entrenar').then(r => r.json()).then(pintarEntrenar); }
+}
+function pintarEntrenar(d) {
+  const corr = E && E.entreno.estado === 'corriendo';
+  $('#e-modelos').innerHTML = d.modelos.map(m => `<div style="border:1px solid var(--line);border-radius:14px;padding:12px 14px">
+    <div style="display:flex;justify-content:space-between;gap:10px"><b>${esc(m.nombre)}</b><span style="color:var(--acc);font-weight:700">${m.exactitud != null ? (m.exactitud * 100).toFixed(1) + ' %' : ''}</span></div>
+    <div class="mini mut">${esc(m.archivo)}${m.n ? ' · ' + m.n.toLocaleString('es-MX') + ' muestras' : ''}${m.fecha ? ' · ' + m.fecha : ''}</div>
+    <div class="fila" style="gap:6px;margin-top:8px">${m.clave === 'ojos' ? `<button class="btn chico pri" data-entrenar="afinar" ${corr ? 'disabled' : ''} title="1–3 min: ajusta el modelo actual con tus fotos">Afinar con mis fotos (rápido)</button>` : ''}
+    <button class="btn chico" data-entrenar="${m.clave}" ${corr ? 'disabled' : ''}>${m.clave === 'voz' ? 'Entrenar voz (otra ventana)' : m.clave === 'ojos' ? 'Reentrenar todo (20–40 min)' : 'Reentrenar con mis muestras'}</button></div></div>`).join('') +
+    '<div class="mini mut">Usa tus muestras de «Conóceme», las dudosas ya revisadas y los datasets de la memoria. La voz de la ESP32 se actualiza al volver a subir el firmware.</div>';
+  const f = d.fondo;
+  $('#e-fondo').innerHTML = [['Recortes de ojos', f.ojos, '1 cada 2 s cuando el modelo está seguro'], ['Recortes de boca', f.boca, 'bostezos y hablando'], ['Clips de voz', f.clips_voz, '1 por comando dicho (logs\\voz_pc)'], ['Dudosas por revisar', f.dudosas, 'abajo']]
+    .map(([a, b, s]) => `<div class="ind"><span class="ico">${ICO[a] || '✨'}</span><div class="peq mut">${a}</div><b>${Number(b).toLocaleString('es-MX')}</b><div class="mini mut">${s}</div></div>`).join('');
+  $('#e-mb').textContent = `${f.mb} MB de ${f.limite} MB`; $('#e-mb-barra').style.width = Math.min(100, f.mb / f.limite * 100) + '%';
+  $('#e-carpeta').textContent = f.carpeta;
+  $('#e-dudosas').innerHTML = d.dudosas.length ? d.dudosas.map(q => `<div class="duda"><img src="/dudosa/${encodeURIComponent(q.nombre)}" alt="Recorte de ${q.tipo}">
+    <div class="mini sub">${q.tipo === 'boca' ? '👄 Boca' : '👁️ Ojos'} · el modelo cree: <b>${ETQ[q.cree] || esc(q.cree)}</b> (${esc(q.conf)})</div>
+    <div class="fila" style="gap:6px">${q.opciones.map(o => `<button class="btn chico" style="flex:1 1 45%" data-duda="${esc(q.nombre)}" data-clase="${o}">${ETQ[o] || o}</button>`).join('')}<button class="btn chico" style="flex:1" data-duda="${esc(q.nombre)}" data-clase="descartar">🗑️</button></div></div>`).join('')
+    : '<div class="mut peq">No hay muestras dudosas. Aparecen solas mientras usas DESOFÍ.</div>';
+}
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-entrenar]'); if (b) { await api('reentrenar', {modelo: b.dataset.entrenar}); entrenarT = 0; }
+  const q = e.target.closest('[data-duda]'); if (q) { q.closest('.duda').remove(); await api('dudosa', {nombre: q.dataset.duda, clase: q.dataset.clase}); }
+});
+
+// ---------------- ajustes
+async function cargarAjustes() {
+  cfg = await (await fetch('/api/config')).json();
+  const ps = await (await fetch('/api/puertos')).json();
+  $('#a-puerto').innerHTML = `<option value="auto">Buscar automáticamente</option>` + ps.map(p => `<option value="${esc(p.device)}">${esc(p.device)} · ${esc(p.desc)}${p.esp32 ? ' (ESP32)' : ''}</option>`).join('') + `<option value="ninguno">Sin DESOFÍ (solo la cámara)</option>`;
+  $$('[data-k]').forEach(el => {
+    const k = el.dataset.k, v = cfg[k];
+    if (el.classList.contains('sw')) el.setAttribute('aria-pressed', !!v);
+    else if (el.tagName === 'SELECT' && ![...el.options].some(o => o.value === String(v))) el.insertAdjacentHTML('beforeend', `<option value="${esc(v)}">${esc(v)}</option>`);
+    if (!el.classList.contains('sw')) el.value = v ?? '';
+  });
+  $('#a-motor').textContent = E ? `Voz: ${E.vision.motores || '—'}` : '';
+}
+$$('.sw[data-k]').forEach(b => b.onclick = () => b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'));
+function leerAjustes() {
+  const n = {};
+  $$('[data-k]').forEach(el => { const k = el.dataset.k; n[k] = el.classList.contains('sw') ? el.getAttribute('aria-pressed') === 'true' : el.type === 'number' ? Number(el.value) : el.value; });
+  return n;
+}
+$('#b-guardar').onclick = async () => { await api('config', {cfg: leerAjustes()}); toast('Ajustes guardados. Los de cámara, voz o puerto se aplican al reiniciar.'); };
+$('#b-guardar-reiniciar').onclick = async () => { await api('config', {cfg: leerAjustes(), reiniciar: true}); toast('Reiniciando cámara, voz y conexión…'); };
+$('#b-reiniciar').onclick = async () => { await api('reiniciar'); toast('Reiniciando cámara, voz y conexión…'); };
+
+// ---------------- ciclo
+function renderDispo() {
+  const d = E.disp;
+  $('#dispo').innerHTML = d.conectado ? `<div style="font-weight:700"><span class="dot" style="background:var(--acc)"></span>DESOFÍ conectada</div><div class="mut">USB · ${esc(d.puerto)}${d.fw ? ' · firmware ' + esc(d.fw) : ''}</div>`
+    : `<div style="font-weight:700"><span class="dot" style="background:var(--sun)"></span>Sin DESOFÍ</div><div class="mut">${esc(d.error || 'Conéctala por USB')}</div>`;
+  $('#demo').hidden = !E.demo;
+  const a = E.avisos[0]; if (a && a.hora + a.texto !== avisoVisto) { avisoVisto = a.hora + a.texto; toast(a.texto); }
+  if (cfg && $('#b-fondo')) $('#b-fondo').setAttribute('aria-pressed', !!cfg.fondo);
+}
+function render() {
+  if (!E) return;
+  renderDispo();
+  if (vista === 'monitoreo') renderMonitoreo();
+  if (vista === 'voz') renderVoz();
+  if (vista === 'sesion') renderSesion();
+  if (vista === 'entrenar') renderEntrenar();
+}
+async function tick() {
+  try { E = await (await fetch('/api/estado')).json(); if (caido) { caido = false; location.reload(); return; } render(); render3(); }
+  catch (e) { caido = true; $('#dispo').innerHTML = '<div style="font-weight:700;color:var(--sun)">Reconectando…</div><div class="mut">Si se cerró, ábrela con el acceso directo DESOFI</div>'; }
+}
+fetch('/api/config').then(r => r.json()).then(c => { cfg = c; });
+setInterval(tick, 500); tick(); ir('monitoreo');
+// ---------- 7 dic (3)
+let webV0 = null, caido = false, notasVistas = new Set();
+function render3() {
+  const act = E.actualizacion || {};
+  if (webV0 === null) webV0 = act.web_v; else if (act.web_v && act.web_v !== webV0) location.reload();  // la interfaz nueva se carga sola
+  $('#actualizar').hidden = !(act.py && act.py.length);
+  if (act.py && act.py.length) $('#act-txt').textContent = 'Archivos nuevos: ' + act.py.join(', ') + '. Tus datos y tu sesión se guardan.';
+  const primera = notasVistas.size === 0;
+  for (const n of act.notas || []) { const k = n.hora + n.texto; if (!notasVistas.has(k)) { notasVistas.add(k); if (!primera) toast('🛠️ ' + n.texto); } }
+  if (primera) notasVistas.add('_');
+  const j = E.juego || {}; const mj = $('#m-juego'); mj.hidden = !j.activo;
+  if (j.activo) mj.textContent = j.fase === 'cuenta' ? '🎮 Duelo de miradas: prepárate…' : `🎮 Sin parpadear: ${j.seg.toFixed(1)} s · récord ${j.record} s`;
+  const fp = E.fatiga_personal || {};
+  $('#f-estado').innerHTML = fp.estado === 'listo' ? `<div class="peq sub">🎓 <b style="color:var(--acc)">Modelo personal entrenado</b></div><div style="font-family:Fredoka,sans-serif;font-size:30px">${Math.round(fp.exactitud * 100)} %</div><div class="mini mut">de aciertos (validación cruzada) con ${fp.n_normal} muestras normales y ${fp.n_cansado} cansadas</div><button class="btn chico" style="margin-top:8px" id="b-fp">Reentrenar con todo</button>`
+    : fp.estado === 'faltan' ? `<div class="peq" style="color:var(--sun)">Faltan muestras: normal ${fp.n_normal}, cansado ${fp.n_cansado} (mínimo 40 de cada una)</div>`
+    : '<div class="peq mut">Todavía no hay modelo personal. Haz «Mi estado normal» y «Actuar cansado» (en ese orden o al revés).</div>';
+  $('#f-pesos').innerHTML = fp.pesos ? '<div class="peq mut" style="margin-bottom:4px">Lo que más pesa para ti:</div>' + fp.pesos.map(q => `<div class="p"><span>${esc(q.nombre)}</span><div class="barra"><i style="width:${Math.min(100, Math.abs(q.peso) * 40)}%;background:${q.peso > 0 ? 'var(--ora)' : 'var(--acc)'}"></i></div></div>`).join('') + '<div class="mini mut">naranja = más cansancio · menta = más despierto</div>' : '';
+  const bfp = $('#b-fp'); if (bfp) bfp.onclick = () => api('fatiga_entrenar');
+  if (E.todo && E.todo.fin && E.todo.fin === cerradoFin) E.todo._cerrado = true;
+  renderAprende();
+  const td = E.todo || {}, ICON = {pendiente: '⏳', corriendo: '⚙️', mejor: '✅', igual: '➖', omitido: '⚪', error: '❌'};
+  $('#b-todo').disabled = td.estado === 'corriendo';
+  $('#b-todo').innerHTML = td.estado === 'corriendo' ? '<i class="emo">⚙️</i>Entrenando todo… (puedes seguir usando DESOFÍ)' : '<i class="emo">🚀</i>Entrenar todo con todos mis datos';
+  $('#e-todo').innerHTML = td.pasos ? td.pasos.map(q => `<div class="peq" style="display:flex;gap:8px;padding:4px 0;border-top:1px dashed var(--line)"><span class="emo">${ICON[q.estado] || '•'}</span><div><b>${esc(q.nombre)}</b>${q.detalle ? `<div class="mini mut">${esc(q.detalle)}</div>` : ''}</div></div>`).join('')
+    + (td.estado === 'listo' ? `<div class="peq" style="color:var(--acc);margin-top:6px">✨ Listo: ${td.mejoras} modelo(s) mejoraron y ya se usan.</div>` : '') : '';
+  const vt = E.voz_tarea || {}; $('#a-voz-estado').textContent = vt.log || '';
+  $$('.voz-p').forEach(d => d.classList.toggle('on', d.dataset.p === E.voz_preset));
+}
+$('#b-reiniciar-app').onclick = async () => { $('#b-reiniciar-app').textContent = 'Reiniciando…'; await api('reiniciar_app').catch(() => {}); };
+$('#b-jugar').onclick = () => api('jugar');
+// 7 dic (4): botón «Hablar» (y tecla H) = HABLAR de DESOFÍ, sin tocar el dispositivo
+let tHablar = 0;
+async function hablarApp() {
+  if (Date.now() - tHablar < 1500) return;
+  tHablar = Date.now();
+  const r = await api('hablar');
+  if (!r.ok) { toast('No puedo escucharte: ' + (r.error || 'DESOFÍ no está conectada')); return; }
+  $$('[data-hablar]').forEach(b => { b.disabled = true; b.innerHTML = '<i class="emo">👂</i>Escuchando… habla ahora'; });
+  setTimeout(() => $$('[data-hablar]').forEach(b => { b.disabled = false; b.innerHTML = b.closest('#v-voz') ? '<i class="emo">🎙️</i>Hablar con DESOFÍ' : '<i class="emo">🎙️</i>Hablar'; }), 6500);
+}
+document.addEventListener('click', e => { if (e.target.closest('[data-hablar]')) hablarApp(); });
+document.addEventListener('keydown', e => { if ((e.key === 'h' || e.key === 'H') && !e.repeat && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) hablarApp(); });
+$('#b-hora').onclick = async () => { const r = await api('hora'); if (r.respuesta) toast('🕐 ' + r.respuesta); };
+// ---------- pantalla de carga de «Entrenar todo»
+const fmtT = s => s < 60 ? `${Math.round(s)} s` : `${Math.floor(s / 60)} min ${String(Math.round(s % 60)).padStart(2, '0')} s`;
+const NOMBRE_P = {ojos: 'CNN de ojos · reentrenamiento completo', fatiga: 'Modelo personal de fatiga', afinar: 'CNN de ojos · afinada con tus fotos', bocas: 'CNN de boca · bostezo, habla y callado'};
+let aprMin = false, aprPrevia = false;
+function chipsDatos(d) {
+  return `<span>👀 ${d.ojos.toLocaleString('es-MX')} fotos de ojos <span class="mut">(${d.ojos_abiertos} abiertos · ${d.ojos_cerrados} cerrados)</span></span>
+    <span>👄 ${d.boca.toLocaleString('es-MX')} de boca <span class="mut">(${d.boca_bostezo} bostezos · ${d.boca_hablando} hablando · ${d.boca_cerrada} callado)</span></span>
+    <span>📊 ${d.fatiga_normal + d.fatiga_cansado} muestras de fatiga <span class="mut">(${d.fatiga_normal} normal · ${d.fatiga_cansado} cansado)</span></span>
+    <span>🎧 ${d.voz_clips} clips de voz</span>${d.dudosas ? `<span style="border-color:var(--sun)">🤔 ${d.dudosas} dudosas sin revisar</span>` : ''}`;
+}
+$('#b-todo').onclick = async () => {
+  const completo = $('#b-todo-completo').checked;
+  const r = await api('inventario', {completo});
+  aprPrevia = true; aprMin = false;
+  const tot = Object.values(r.est).reduce((a, b) => a + b, 0);
+  $('#aprende').hidden = false; $('#aprende').classList.remove('listo');
+  $('#apr-tit').textContent = '¿Entreno todo con estos datos?';
+  $('#apr-sub').textContent = `Tiempo estimado: ~${fmtT(tot)} en tu laptop. Puedes seguir usando DESOFÍ mientras tanto.`;
+  $('#apr-datos').innerHTML = chipsDatos(r.datos);
+  $('#apr-pct').textContent = '0 %'; $('#apr-barra').style.width = '0%'; $('#apr-tiempo').textContent = `~${fmtT(tot)}`;
+  $('#apr-pasos').innerHTML = Object.entries(r.est).map(([k, e]) => `<div class="paso-a"><span class="emo">⏳</span><b>${NOMBRE_P[k]}</b><span class="mini mut">~${fmtT(e)}</span></div>`).join('');
+  $('#apr-log').textContent = '';
+  $('#apr-empezar').hidden = false; $('#apr-cancelar').hidden = false; $('#apr-min').hidden = true;
+  $('#apr-empezar').onclick = async () => { aprPrevia = false; $('#apr-empezar').hidden = true; $('#apr-cancelar').hidden = true; $('#apr-min').hidden = false; await api('entrenar_todo', {completo}); };
+  $('#apr-cancelar').onclick = () => { aprPrevia = false; $('#aprende').hidden = true; };
+};
+$('#apr-min').onclick = () => { aprMin = true; $('#aprende').hidden = true; };
+$('#apr-pill').onclick = () => { aprMin = false; };
+function renderAprende() {
+  const td = E.todo || {};
+  if (aprPrevia) return;
+  const activo = td.estado === 'corriendo', listo = td.estado === 'listo' && td.fin && Date.now() / 1000 - td.fin < 600;
+  if (aprPrevEstado === 'corriendo' && td.estado === 'listo') aprMin = false;  // al terminar se muestra el resumen
+  aprPrevEstado = td.estado;
+  $('#apr-pill').hidden = !(activo && aprMin);
+  if (activo && aprMin) $('#apr-pill-txt').textContent = `Aprendiendo ${td.pct} % · faltan ~${fmtT(td.faltan_seg)}`;
+  const ver = (activo || (listo && !td._cerrado)) && !aprMin;
+  $('#aprende').hidden = !ver;
+  if (!ver) return;
+  $('#aprende').classList.toggle('listo', !activo);
+  $('#apr-tit').textContent = activo ? 'DESOFÍ está aprendiendo' : '¡Aprendizaje terminado!';
+  const cur = (td.pasos || []).find(q => q.estado === 'corriendo');
+  $('#apr-sub').textContent = activo ? (cur ? `Ahora: ${cur.nombre}${cur.epoca ? ' · ' + cur.epoca : ''}` : 'Preparando…') : `${td.mejoras} modelo(s) mejoraron y ya se usan. Tardó ${fmtT(td.transcurrido)}.`;
+  if (td.datos) $('#apr-datos').innerHTML = chipsDatos(td.datos);
+  $('#apr-pct').textContent = `${activo ? td.pct : 100} %`;
+  $('#apr-barra').style.width = `${activo ? td.pct : 100}%`;
+  $('#apr-tiempo').textContent = activo ? `faltan ~${fmtT(td.faltan_seg)} · llevas ${fmtT(td.transcurrido)}` : 'listo';
+  const IC = {pendiente: '⏳', corriendo: '⚙️', mejor: '✅', igual: '➖', omitido: '⚪', error: '❌'};
+  $('#apr-pasos').innerHTML = (td.pasos || []).map(q => `<div class="paso-a ${q.estado}"><span class="emo">${IC[q.estado] || '•'}</span><div><b>${esc(q.nombre)}</b>${q.detalle ? `<div class="mini mut">${esc(q.detalle)}</div>` : q.estado === 'corriendo' ? `<div class="barra" style="margin-top:4px"><i style="width:${q.pct || 0}%"></i></div>` : ''}</div><span class="mini mut">${q.seg != null ? fmtT(q.seg) : q.estado === 'corriendo' ? (q.pct || 0) + ' %' : '~' + fmtT(q.est || 0)}</span></div>`).join('');
+  $('#apr-log').textContent = td.log || '';
+  $('#apr-min').textContent = activo ? 'Seguir usando DESOFÍ' : 'Cerrar';
+  $('#apr-min').onclick = () => { if (activo) aprMin = true; else { td._cerrado = true; E.todo._cerrado = true; cerradoFin = td.fin; } $('#aprende').hidden = true; };
+}
+let cerradoFin = null, aprPrevEstado = null;
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-sesion]'); if (b) { await api('captura_iniciar', {tipo: b.dataset.sesion}); ir('entrenar'); window.scrollTo({top: 0, behavior: 'smooth'}); }
+  const pv = e.target.closest('[data-probar]'); if (pv) api('voz_probar', {preset: pv.dataset.probar});
+  const us = e.target.closest('[data-usar]'); if (us) { await api('voz_usar', {preset: us.dataset.usar}); if (cfg) cfg.voz_preset = us.dataset.usar; }
+});
+async function pintarVoces() {
+  const v = await (await fetch('/api/voces')).json();
+  $('#a-voces').innerHTML = Object.entries(v.presets).map(([k, p]) => `<div class="voz-p ${k === v.actual ? 'on' : ''}" data-p="${k}"><div><b>${esc(p.nombre)}</b><div class="mini mut">${p.motor === 'edge' ? 'voz neuronal · necesita internet la primera vez' : 'voz de Windows · sin internet'}${p.motor === 'edge' && !v.edge ? ' · falta instalar' : ''}</div></div><button class="btn chico" data-probar="${k}">▶ Probar</button><button class="btn chico pri" data-usar="${k}">Usar</button></div>`).join('');
+  $('#b-voz-instalar').hidden = v.edge;
+}
+$('#b-voz-instalar').onclick = () => api('voz_instalar');
+$('#b-voz-fw').onclick = () => { if (confirm('¿Generar las 7 frases del firmware con esta voz? Después hay que volver a subir desofi_fw.')) api('voz_firmware'); };
+document.querySelector('nav [data-v="ajustes"]').addEventListener('click', () => setTimeout(pintarVoces, 300));
+// ---------- 7 dic (2)
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-marcas]');
+  if (b) { await api('config', {cfg: {marcas: b.dataset.marcas}}); if (cfg) cfg.marcas = b.dataset.marcas; }
+  const ej = e.target.closest('[data-ej]'); if (ej) { $('#c-texto').value = ej.dataset.ej; $('#c-form').requestSubmit(); }
+});
+$('#b-respirar').onclick = () => api('respirar');
+$('#r-fin').onclick = () => api('respirar');
+$('#c-ej').innerHTML = EJEMPLOS.map(t => `<button data-ej="${esc(t)}">${esc(t)}</button>`).join('');
+$('#c-form').onsubmit = async e => {
+  e.preventDefault(); const t = $('#c-texto').value.trim(); if (!t) return;
+  const chat = $('#c-chat'); chat.insertAdjacentHTML('beforeend', `<div class="yo">${esc(t)}</div>`); $('#c-texto').value = '';
+  const r = await api('dialogo', {texto: t});
+  chat.insertAdjacentHTML('beforeend', `<div class="ella">${esc(r.respuesta || '…')}</div>`); chat.scrollTop = chat.scrollHeight;
+};
+async function pintarCelular() {
+  try { const c = await (await fetch('/api/celular')).json();
+    if (!c.activo || !c.escuchando) { $('#c-qr').innerHTML = ''; $('#c-url').textContent = c.activo ? 'Reinicia la app para activarlo.' : 'Apagado'; return; }
+    const q = qrcode(0, 'M'); q.addData(c.url); q.make(); $('#c-qr').innerHTML = q.createSvgTag({cellSize: 4, margin: 2, scalable: true});
+    $('#c-url').innerHTML = `Escanéalo con la cámara del celular<br><span class="mini mut">${esc(c.url)}</span>`;
+  } catch (e) { /* sin servidor */ }
+}
+document.querySelector('nav [data-v="ajustes"]').addEventListener('click', () => setTimeout(pintarCelular, 300));
+const ANIMS = ['hola','mirar','oreja','reloj','escanear','engrane','dormir','despertar','feliz','rebote','arriba','pensar','pregunta','guino','confeti','flash','cargando','asiente','corazon'];
+const EMO_ANIM = {hola: '👋', mirar: '👀', oreja: '👂', reloj: '⏰', escanear: '🔍', engrane: '⚙️', dormir: '😴', despertar: '🌅', feliz: '😄', rebote: '🏀', arriba: '⬆️', pensar: '💭', pregunta: '❓', guino: '😉', confeti: '🎉', flash: '📸', cargando: '⏳', asiente: '👍', corazon: '💖'};
+$('#a-anims').innerHTML = ANIMS.map(a => `<button class="btn chico" data-anim="${a}"><i class="emo">${EMO_ANIM[a]}</i>${a}</button>`).join('');
+document.addEventListener('click', async e => { const b = e.target.closest('[data-anim]'); if (b) { const r = await api('anim', {id: b.dataset.anim}); if (!r.ok) toast('DESOFÍ no está conectada'); } });
+setInterval(() => { if (!E) return; const d = E.disp; $('#anim-actual').textContent = d.anim && Date.now() / 1000 - (d.t_anim || 0) < 3 ? `✨ En DESOFÍ: ${d.anim}` : ''; }, 500);
+$('#b-salir').onclick = async () => {
+  if (!confirm('¿Cerrar DESOFÍ? Se apagan la cámara y la conexión con el dispositivo.')) return;
+  await api('salir').catch(() => {});
+  document.body.innerHTML = '<div style="display:grid;place-items:center;height:100vh;font-family:Fredoka,sans-serif;color:#a9a7bd;font-size:22px">DESOFÍ se cerró. Ya puedes cerrar esta ventana.</div>';
+  setTimeout(() => window.close(), 800);
+};
+// si llega una frase nueva o una captura por voz, se muestra la vista que corresponde
+let habiaWiz = false, habiaCap = false;
+setInterval(() => { if (!E) return; const w = !!E.wizard, c = !!(E.captura && !E.captura.fin); if (w && !habiaWiz && vista !== 'voz') ir('voz'); if (c && !habiaCap && vista !== 'entrenar') ir('entrenar'); habiaWiz = w; habiaCap = c; }, 700);
+})();
+</script>
+</body>
+</html>

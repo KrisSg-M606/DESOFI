@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.pyc
+desofi_env/
+.venv/
+
+# Datos personales y de entrenamiento (fotos, audios, sesiones)
+04_vision/logs/
+04_vision/datos_app/
+04_vision/datos_prep/
+05_voz/logs/
+05_voz/datos_prep/
+*.zip
+
+# Configuración local (contiene rutas y el token del celular)
+04_vision/app_config.json
+04_vision/mis_dialogos.json
+
+# Modelo de 68 puntos (66 MB): se descarga aparte, ver 04_vision/modelos/LEEME_MODELOS.md
+04_vision/modelos/shape_predictor_68_face_landmarks_GTX.dat
+
+# Sistema
+*.lnk
+Thumbs.db
+.DS_Store
+build/
+.pio/

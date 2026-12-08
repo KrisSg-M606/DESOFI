@@ -1,0 +1,363 @@
+{
+ "medidas": {
+  "esp32": {
+   "L": 70.0,
+   "W": 28.0,
+   "pcb": 1.6,
+   "arriba": 3.5,
+   "header": 2.5,
+   "fila": 25.4
+  },
+  "bocina": {
+   "L": 70.0,
+   "W": 31.0,
+   "H": 17.0,
+   "tor_x": 63.0,
+   "tor_y": 24.0,
+   "d_tor": 3.4
+  },
+  "pantalla": {
+   "D": 38.0,
+   "L": 45.5,
+   "H": 4.5,
+   "D_act": 32.4,
+   "tab_w": 20.0
+  },
+  "anillo": {
+   "De": 60.0,
+   "Di": 46.0,
+   "H": 3.3,
+   "leds": 16
+  },
+  "amp": {
+   "L": 19.4,
+   "W": 17.8,
+   "H": 3.0,
+   "bornera": 8.0
+  },
+  "mic": {
+   "L": 14.0,
+   "W": 14.0,
+   "H": 3.0
+  },
+  "boton": {
+   "lado": 6.0,
+   "H": 5.0
+  },
+  "capacitor": {
+   "D": 10.0,
+   "H": 13.0
+  },
+  "proto": {
+   "L": 83.0,
+   "W": 55.0,
+   "H": 8.5,
+   "paso": 2.54,
+   "columnas": 30
+  },
+  "jumper": {
+   "alto": 14.0,
+   "curva": 8.0
+  }
+ },
+ "carcasa": {
+  "pared": 2.4,
+  "z_top": 86.0,
+  "t_tapa": 3.0,
+  "y_tapa": -8.0,
+  "r_tapa": 36.0,
+  "z_repisa": 21.5,
+  "r_repisa": 50.8,
+  "z_mic": 36.0,
+  "ang_mic": 0.0,
+  "z_usb": 37.7,
+  "usb": [
+   24.0,
+   8.0
+  ],
+  "t_base": 3.0,
+  "patas": 4.0,
+  "piel": 0.8,
+  "botones": [
+   {
+    "nombre": "HABLAR",
+    "r": 0.0,
+    "ang": 0.0
+   },
+   {
+    "nombre": "VOL+",
+    "r": 12.5,
+    "ang": 45.0
+   },
+   {
+    "nombre": "SILENCIAR",
+    "r": 12.5,
+    "ang": 135.0
+   },
+   {
+    "nombre": "VOL-",
+    "r": 12.5,
+    "ang": 225.0
+   },
+   {
+    "nombre": "TOQUE",
+    "r": 12.5,
+    "ang": 315.0
+   }
+  ],
+  "postes": [
+   [
+    -42.0,
+    -22.0
+   ],
+   [
+    42.0,
+    -22.0
+   ],
+   [
+    -42.0,
+    22.0
+   ],
+   [
+    42.0,
+    22.0
+   ]
+  ],
+  "inclinacion": 20.0,
+  "forma": {
+   "R1": 56.0,
+   "r1": 4.0,
+   "RM3": 36.0,
+   "r3": 16.0,
+   "Y3": -8.0
+  }
+ },
+ "componentes": {
+  "bocina": {
+   "centro": [
+    0,
+    0,
+    11.5
+   ],
+   "tam": [
+    70.0,
+    31.0,
+    17.0
+   ]
+  },
+  "proto": {
+   "centro": [
+    0.0,
+    -3.9242226130508513,
+    27.75
+   ],
+   "tam": [
+    55.0,
+    83.0,
+    8.5
+   ],
+   "col1_y": -40.75422261305085,
+   "paso": 2.54
+  },
+  "esp32": {
+   "centro": [
+    0,
+    -14.084222613050848,
+    37.05
+   ],
+   "tam": [
+    28.0,
+    70.0,
+    5.1
+   ],
+   "z_pcb": 34.5,
+   "y_usb": -49.884222613050845,
+   "columnas": "1–22"
+  },
+  "capacitor": {
+   "centro": [
+    24.0,
+    31.57577738694915,
+    38.5
+   ],
+   "d": 10.0,
+   "h": 13.0
+  },
+  "zonas": {
+   "jumpers_proto_techo": 54.0,
+   "jumpers_pantalla_piso": 42.0,
+   "proto_y1": 34.40577738694915
+  },
+  "pantalla": {
+   "centro": [
+    0.0,
+    48.10084022799498,
+    47.32929091275684
+   ],
+   "d": 38.0,
+   "h": 4.5,
+   "d_act": 32.4,
+   "tab": [
+    20.0,
+    26.5
+   ],
+   "normal": [
+    0.0,
+    0.9396926207859084,
+    0.3420201433256687
+   ],
+   "arriba": [
+    0.0,
+    -0.3420201433256687,
+    0.9396926207859084
+   ],
+   "inclinacion": 20.0,
+   "cara": [
+    0.0,
+    50.21514862476327,
+    48.098836235239595
+   ],
+   "y_pines": -24.5
+  },
+  "anillo": {
+   "centro": [
+    0,
+    -8.0,
+    83.50000000000001
+   ],
+   "de": 60.0,
+   "di": 46.0,
+   "h": 3.3,
+   "leds": 16
+  },
+  "boton_HABLAR": {
+   "centro": [
+    0.0,
+    -8.0,
+    79.0
+   ],
+   "lado": 6.0,
+   "h": 5.0,
+   "ang": 0.0,
+   "r": 0.0
+  },
+  "boton_VOL+": {
+   "centro": [
+    8.838834764831844,
+    0.8388347648318426,
+    79.0
+   ],
+   "lado": 6.0,
+   "h": 5.0,
+   "ang": 45.0,
+   "r": 12.5
+  },
+  "boton_SILENCIAR": {
+   "centro": [
+    -8.838834764831843,
+    0.8388347648318444,
+    79.0
+   ],
+   "lado": 6.0,
+   "h": 5.0,
+   "ang": 135.0,
+   "r": 12.5
+  },
+  "boton_VOL-": {
+   "centro": [
+    -8.838834764831846,
+    -16.838834764831844,
+    79.0
+   ],
+   "lado": 6.0,
+   "h": 5.0,
+   "ang": 225.0,
+   "r": 12.5
+  },
+  "boton_TOQUE": {
+   "centro": [
+    8.838834764831843,
+    -16.838834764831844,
+    79.0
+   ],
+   "lado": 6.0,
+   "h": 5.0,
+   "ang": 315.0,
+   "r": 12.5
+  },
+  "microfono": {
+   "centro": [
+    53.87347410389704,
+    0.0,
+    36.0
+   ],
+   "d": 15.0,
+   "pcb": 1.6,
+   "header": 2.5,
+   "tam": [
+    1.6,
+    15.0,
+    15.0
+   ],
+   "ang": 0.0,
+   "r_cara": 54.673474103897036,
+   "r_pared": 57.395024235109354
+  },
+  "amplificador": {
+   "centro": [
+    -39.6,
+    4.0,
+    29.0
+   ],
+   "tam": [
+    17.8,
+    19.4,
+    11.0
+   ]
+  }
+ },
+ "choques": [],
+ "holguras": {
+  "repisa_sobre_bocina_mm": 1.5,
+  "usb_profundidad_desde_fuera_mm": 4.6,
+  "usb_hueco_conector_pared_mm": 3.4,
+  "esquina_proto_a_pared_mm": 4.9,
+  "esquina_esp32_a_pared_mm": 2.56,
+  "columnas_libres_frente_esp32": 5,
+  "ancho_mm": 120.0,
+  "fondo_mm": 121.3,
+  "altura_total_con_patas_mm": 90.0,
+  "inclinacion_cara_grados": 20.0,
+  "jumpers_pantalla_sobre_jumpers_proto_mm": 5.9,
+  "pantalla_a_zona_jumpers_proto_mm": 9.1,
+  "halo_a_marcos_botones_mm": 3.6,
+  "pared_en_microfono_mm": 5.1,
+  "pared_mm": 2.4
+ },
+ "filamento": {
+  "base": {
+   "gramos": 24.1,
+   "cm3": 31.6
+  },
+  "cuerpo": {
+   "gramos": 64.6,
+   "cm3": 96.0
+  },
+  "repisa": {
+   "gramos": 13.2,
+   "cm3": 14.4
+  },
+  "tapa": {
+   "gramos": 10.2,
+   "cm3": 11.0
+  },
+  "embolo": {
+   "gramos": 0.1,
+   "cm3": 0.1
+  },
+  "pata": {
+   "gramos": 0.3,
+   "cm3": 0.3
+  }
+ }
+}

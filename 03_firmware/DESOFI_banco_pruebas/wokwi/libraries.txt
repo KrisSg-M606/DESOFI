@@ -1,0 +1,6 @@
+# Bibliotecas que Wokwi instala al compilar
+Adafruit GFX Library
+Adafruit BusIO
+Adafruit ILI9341
+Adafruit NeoPixel
+ArduinoJson

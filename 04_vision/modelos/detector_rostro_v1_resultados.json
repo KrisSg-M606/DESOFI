@@ -1,0 +1,31 @@
+{
+  "personas": [
+    "cristian",
+    "cristian_habitacion"
+  ],
+  "paso": 3,
+  "C": 5.0,
+  "negativos": 53,
+  "deja_una_fuera": {
+    "cristian": {
+      "precision": 0.9848,
+      "recall": 0.4333,
+      "ap": 0.4331,
+      "ms_por_imagen": 3.8,
+      "segundos_entrenamiento": 5.5
+    },
+    "cristian_habitacion": {
+      "precision": 1.0,
+      "recall": 0.0,
+      "ap": 0.0,
+      "ms_por_imagen": 4.3,
+      "segundos_entrenamiento": 5.4
+    }
+  },
+  "final_sobre_entrenamiento": {
+    "precision": 1.0,
+    "recall": 0.9536,
+    "ap": 0.9536,
+    "ms_por_imagen": 3.9
+  }
+}
